@@ -15,16 +15,16 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - run: npm ci
 
       - name: Prettier
-        run: npx prettier --check src/
+        run: npm run format:check
 
       - name: ESLint
-        run: npx eslint .
+        run: npm run lint:check
 
       - name: Build
         run: npm run build

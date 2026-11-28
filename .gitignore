@@ -36,3 +36,6 @@ coverage
 *.tsbuildinfo
 
 test-results/
+
+# claude: personal settings stay private (project config in .claude/ is versioned)
+/.claude/settings.local.json
