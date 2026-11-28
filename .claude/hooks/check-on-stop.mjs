@@ -52,6 +52,11 @@ for (const part of parts) {
     continue
   }
   for (const step of part.check(files)) {
+    // a step whose prerequisite is missing (e.g. the test database) is reported, not run
+    if (step.skip) {
+      skipped.push(`${part.name}: ${step.label} (${step.skip})`)
+      continue
+    }
     const res = run(step)
     if (!res.ok) failures.push(`### ${part.name}: ${step.label}\n${res.output.split('\n').slice(-60).join('\n')}`)
   }
@@ -63,11 +68,12 @@ if (failures.length > 0) {
     console.log(JSON.stringify({ systemMessage: `Checks on changed files still fail after ${MAX_RETRIES} attempts, handing back.` }))
     process.exit(0)
   }
-  console.error(`Checks on changed files failed. Fix them before handing back:\n\n${failures.join('\n\n')}`)
+  const notRun = skipped.length > 0 ? `\n\nNot run (tell the user): ${skipped.join('; ')}` : ''
+  console.error(`Checks on changed files failed. Fix them before handing back:\n\n${failures.join('\n\n')}${notRun}`)
   process.exit(2)
 }
 
-// Green. A skipped part means the tree is not fully checked: don't remember it as green.
+// Green. A skipped part or step means the tree is not fully checked: don't remember it as green.
 if (skipped.length > 0) {
   save()
   console.log(JSON.stringify({ systemMessage: `Checks skipped (not verified): ${skipped.join('; ')}` }))

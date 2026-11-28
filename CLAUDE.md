@@ -4,7 +4,10 @@ Guidance for Claude Code on this repo. Human docs live in `README.md` and `CONTR
 
 ## Project memory
 
-At task start, read the indexes `.claude/decisions/README.md` and `.claude/wiki/README.md`, then only the relevant pages. Write only when the user asks or after something significant (rules in each folder's README). Where does a piece of information go?
+- At task start, read the indexes `.claude/decisions/README.md` and `.claude/wiki/README.md`, then only the relevant pages: each index line says when to read its page, so that only the relevant one gets opened.
+- Write to the memory only when the user asks or after something significant (rules in each folder's README): a short, accurate memory beats an exhaustive log.
+
+Where does a piece of information go?
 
 1. Needed for every task? → this `CLAUDE.md`
 2. Work for later? → a ticket in `backlog/` (rules and skeleton in `backlog/README.md`)
@@ -12,7 +15,9 @@ At task start, read the indexes `.claude/decisions/README.md` and `.claude/wiki/
 4. A pitfall or non-obvious fact? → `.claude/wiki/` (fix it yourself when it turns wrong)
 5. Readable in the code or in git? → nowhere. When in doubt: nowhere.
 
-`todo.txt` (gitignored) is the user's personal notepad: not a spec, don't edit it.
+Write every rule (here or in the memory) as one bullet in the imperative, followed by its *why* and, when there is one, the trap it avoids: `- Run PHP commands as uid 1000: as root they leave root-owned files in var/ that break the tests.` A rule without its why gets applied to the letter, and "fixed" when it looks odd.
+
+- Don't edit `todo.txt` (gitignored) nor treat it as a spec: it is the user's personal notepad.
 
 ## Overview
 
@@ -38,13 +43,20 @@ npm run lint                # eslint --fix
 npm run test:cov            # tests + coverage (what CI uploads to Codecov)
 ```
 
-`npm run type-check` (vue-tsc) is the only real type check: Vite and Vitest just strip types.
+- Rely on `npm run type-check` (vue-tsc) alone to check types: Vite and Vitest just strip them, so a green build or test run proves nothing about types.
 
 ## Related tests
 
-Don't run the whole suite while working, nor to say you're done: run the tests related to what changed, CI runs everything. If no related test is found, too bad, CI is there.
+- Don't run the whole suite while working, nor to say you're done: run the tests related to what changed. CI runs everything, and the full suite at every step doesn't scale with the test count. If no related test is found, too bad, CI is there.
+- Test `src/x/foo.ts` in `src/x/__tests__/foo.test.ts`, `src/x/Foo.vue` in `src/x/__tests__/Foo.vue.test.ts`.
+- Put a test that checks several modules agree with the module that owns the data (e.g. `chord/__tests__/types.test.ts` keeps the chord vocabulary of `types.ts` in sync with the parser and analyzer): `vitest related` follows imports anyway, so it still runs when any of them changes.
 
-`src/x/foo.ts` is tested by `src/x/__tests__/foo.test.ts`, `src/x/Foo.vue` by `src/x/__tests__/Foo.vue.test.ts`. A test that checks several modules agree goes with the module that owns the data (e.g. `chord/__tests__/types.test.ts` keeps the chord vocabulary of `types.ts` in sync with the parser and analyzer); `vitest related` follows imports anyway.
+## Writing tests
+
+- Reproduce a bug with a failing test before fixing it: a fix for a problem you never saw fail cannot be verified.
+- Revert-verify every new test: put the old code back for a moment and check that the test fails, with the expected error and not another one. A test that also passes on the old code protects existing behaviour, it does not prove the fix. Restore the fix and check `git diff` before going on.
+- When a fix has several parts, revert each one on its own: each part needs a test that fails without it.
+- Add or adapt tests with every behaviour change, and don't let coverage drop: untested code is code CI cannot protect, and a drop means a change slipped in without its safety net. CI prints the coverage; locally: `npm run test:cov`.
 
 ## Hooks (`.claude/settings.json`, details in `.claude/hooks/checks.mjs`)
 
@@ -53,12 +65,14 @@ Don't run the whole suite while working, nor to say you're done: run the tests r
 
 ## Architecture (`src/music`)
 
-- **Notes are spelled, not pitch classes**: `Note = { letter, alteration }` (`bb` to `##`). C# and Db are different notes; compare pitches with `getPitchClass`, identity with `noteAreEquals`. Scales and chords must keep correct spelling (one letter per degree), that's the point of the app.
+- **Notes are spelled, not pitch classes**: `Note = { letter, alteration }` (`bb` to `##`). C# and Db are different notes; compare pitches with `getPitchClass`, identity with `noteAreEquals`.
+- Keep correct spelling in scales and chords (one letter per degree): that's the point of the app; the old sharp-only model was dropped so flat scales and chords are named correctly.
 - Two different `Interval` types: `scale/types.ts` = step in semitones between scale degrees (1, 2, 3); `chord/types.ts` = named interval from the root (letter steps + semitones).
 - Tests live in `__tests__/` next to the code; `src/music/__tests__/setup.ts` stubs `AudioContext` globally.
 
 ## Working conventions
 
-- Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `perf:`, `docs:`), **one concern per commit**: never bundle unrelated changes. Never push: it is denied in `.claude/settings.json`, the user pushes.
-- Coverage must not drop: add tests for any new logic (see `CONTRIBUTING.md`).
-- Write code in the style of the neighbouring code.
+- Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `perf:`, `docs:`). The type of each commit reads at a glance in `git log`.
+- Make **one feature or fix per commit**, including what it needs to land: config, fixes required to make it pass, docs, memory and backlog updates. Split only what is unrelated (a dependency upgrade next to a feature, a drive-by refactor). Reading how a feature was built should not mean jumping between 15 commits.
+- Never push: the user pushes, and it is denied in `.claude/settings.json` anyway. The user reviews before publishing.
+- **No AI attribution**: add no `Co-Authored-By` trailer and no credit to Claude, Anthropic or any other AI tool, anywhere: code, commit messages, pull request titles and bodies, comments. The git history is not an advertising space.
