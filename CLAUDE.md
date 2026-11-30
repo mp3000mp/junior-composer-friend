@@ -56,12 +56,15 @@ npm run test:cov            # tests + coverage (what CI uploads to Codecov)
 - Reproduce a bug with a failing test before fixing it: a fix for a problem you never saw fail cannot be verified.
 - Revert-verify every new test: put the old code back for a moment and check that the test fails, with the expected error and not another one. A test that also passes on the old code protects existing behaviour, it does not prove the fix. Restore the fix and check `git diff` before going on.
 - When a fix has several parts, revert each one on its own: each part needs a test that fails without it.
-- Add or adapt tests with every behaviour change, and don't let coverage drop: untested code is code CI cannot protect, and a drop means a change slipped in without its safety net. CI prints the coverage; locally: `npm run test:cov`.
+- Add or adapt tests with every behaviour change: untested code is code CI cannot protect.
+- Check that the lines you added or changed are covered by the related tests, comparing the uncovered lines with `git diff`: they are what makes the overall coverage drop, and this needs no full run. Only the related tests count, so a file mostly tested elsewhere looks less covered than it is. CI prints the overall coverage (`npm run test:cov`, compared by Codecov).
+  - `npx vitest related <files> --run --coverage --coverage.include=<file> --coverage.reporter=text`, one `--coverage.include` per file (a list after the `=` would be taken as test filters).
 
 ## Hooks (`.claude/settings.json`, details in `.claude/hooks/checks.mjs`)
 
 - After each Edit/Write, the touched file is formatted (prettier, `src/` only) and lint-fixed (eslint, `.ts`/`.vue`).
 - On Stop, if the working tree changed since the last green run: prettier and eslint on the changed files, the full type-check (types cross files), and the related tests only. A failure is sent back to you to fix (3 attempts max). `npm run check` (the full CI) is for the user or CI, not this hook.
+- Let the Stop hook run these checks when you finish: run them yourself only to iterate, or when the hook skipped a step or hooks are off. Run by hand just before finishing, they run twice.
 
 ## Architecture (`src/music`)
 
@@ -74,5 +77,6 @@ npm run test:cov            # tests + coverage (what CI uploads to Codecov)
 
 - Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `perf:`, `docs:`). The type of each commit reads at a glance in `git log`.
 - Make **one feature or fix per commit**, including what it needs to land: config, fixes required to make it pass, docs, memory and backlog updates. Split only what is unrelated (a dependency upgrade next to a feature, a drive-by refactor). Reading how a feature was built should not mean jumping between 15 commits.
+- Commit only when the user asks: they review the working tree before anything enters the history, and signing needs their GPG key unlocked.
 - Never push: the user pushes, and it is denied in `.claude/settings.json` anyway. The user reviews before publishing.
-- **No AI attribution**: add no `Co-Authored-By` trailer and no credit to Claude, Anthropic or any other AI tool, anywhere: code, commit messages, pull request titles and bodies, comments. The git history is not an advertising space.
+- **No AI attribution**: no `Co-Authored-By` trailer and no authorship credit to Claude, Anthropic or any other AI tool in code, commit messages, pull request titles and bodies, or comments. The git history is not an advertising space. Documenting the tooling (`CLAUDE.md`, `.claude/`, a README section on working with Claude Code) is not credit: keep it.
