@@ -1,5 +1,4 @@
 import { SplendidGrandPiano } from 'smplr'
-import { computed, ref } from 'vue'
 import { KEYBOARD_MIDI_MAX, KEYBOARD_MIDI_MIN } from '@/music/player/types'
 import { type Chord } from '@/music/chord/types'
 import { chordToMidi } from '@/music/utils'
@@ -12,22 +11,15 @@ const NOTES_TO_LOAD = {
   velocityRange: [0, 127] as [number, number],
 }
 
-export const pianoLoadProgress = ref<{ loaded: number; total: number } | null>(null)
-export const isPianoLoaded = computed(
-  () =>
-    pianoLoadProgress.value !== null &&
-    pianoLoadProgress.value.loaded >= pianoLoadProgress.value.total,
-)
-export const pianoLoadPercent = computed(() => {
-  if (!pianoLoadProgress.value || pianoLoadProgress.value.total === 0) return 0
-  return Math.round((pianoLoadProgress.value.loaded / pianoLoadProgress.value.total) * 100)
-})
+export type LoadProgress = { loaded: number; total: number }
 
-class Player {
+export class Player {
   context: AudioContext | null = null
   piano: SplendidGrandPiano | null = null
   isInitialized: boolean = false
   volume: number = 0.7
+  /** Called as the samples load; the UI plugs its state in here (see src/composables/usePlayer). */
+  onLoadProgress: ((progress: LoadProgress) => void) | null = null
 
   private initialize() {
     if (this.isInitialized) {
@@ -36,9 +28,7 @@ class Player {
     this.context = new AudioContext()
     this.piano = new SplendidGrandPiano(this.context, {
       notesToLoad: NOTES_TO_LOAD,
-      onLoadProgress: (progress) => {
-        pianoLoadProgress.value = progress
-      },
+      onLoadProgress: (progress) => this.onLoadProgress?.(progress),
     })
     this.isInitialized = true
   }
@@ -89,8 +79,4 @@ class Player {
   }
 }
 
-const player = new Player()
-
-export function usePlayer() {
-  return player
-}
+export const player = new Player()

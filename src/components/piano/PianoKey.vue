@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Note } from '@/music/types'
-import { usePlayer } from '@/music/player'
+import { usePlayer } from '@/composables/usePlayer'
 import { noteToString } from '@/music/utils'
 
 const player = usePlayer()

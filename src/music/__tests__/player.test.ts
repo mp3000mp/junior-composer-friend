@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { usePlayer } from '@/music/player'
+import { player } from '@/music/player'
 import { makeNote } from '../../test-utils'
 
 vi.mock('smplr', () => ({
@@ -16,10 +16,10 @@ describe('player.ts', () => {
       return { start: mockStart } as unknown as InstanceType<typeof SplendidGrandPiano>
     })
 
-    const player = usePlayer()
     player.isInitialized = false
     player.piano = null
     player.context = null
+    player.onLoadProgress = null
 
     vi.stubGlobal(
       'AudioContext',
@@ -31,8 +31,18 @@ describe('player.ts', () => {
     )
   })
 
+  test('should forward load progress to onLoadProgress', async () => {
+    const { SplendidGrandPiano } = await import('smplr')
+    const onLoadProgress = vi.fn()
+    player.onLoadProgress = onLoadProgress
+    player.preload()
+
+    const options = vi.mocked(SplendidGrandPiano).mock.lastCall![1]!
+    options.onLoadProgress!({ loaded: 3, total: 10 })
+    expect(onLoadProgress).toHaveBeenCalledWith({ loaded: 3, total: 10 })
+  })
+
   test('should play notes', () => {
-    const player = usePlayer()
     player.playMidi(69, 100)
     player.playMidi(69, 100)
     expect(mockStart).toHaveBeenCalledTimes(2)
@@ -40,7 +50,6 @@ describe('player.ts', () => {
   })
 
   test('should play chord', () => {
-    const player = usePlayer()
     player.playChord([makeNote('A'), makeNote('C'), makeNote('E')], 100)
     expect(mockStart).toHaveBeenCalledTimes(3)
     expect(mockStart).toHaveBeenNthCalledWith(1, expect.objectContaining({ note: 69 })) // A4
@@ -49,7 +58,6 @@ describe('player.ts', () => {
   })
 
   test('should play Cb and B# at the right pitch', () => {
-    const player = usePlayer()
     player.playChord([makeNote('A', 'b'), makeNote('C', 'b'), makeNote('E', 'b')], 100)
     expect(mockStart).toHaveBeenNthCalledWith(1, expect.objectContaining({ note: 68 })) // Ab4
     expect(mockStart).toHaveBeenNthCalledWith(2, expect.objectContaining({ note: 71 })) // Cb5 = B4

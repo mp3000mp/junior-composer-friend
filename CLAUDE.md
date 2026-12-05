@@ -26,6 +26,7 @@ Single-page music theory tool: build chords from a scale degree or from a chord 
 | Path | Content |
 |---|---|
 | `src/music/` | Pure TypeScript music theory: notes, scales, chords, player (Web Audio). No Vue. |
+| `src/composables/` | Vue glue around `src/music` (e.g. the player's reactive load state) |
 | `src/components/` | `form/` selectors, `piano/` keyboard |
 | `src/views/` | `HomePage`, `ScaleDegreeForm`, `CustomChordForm` |
 | `deployment/ansible/` | Prod deploy (static build served by Apache, certbot) |
@@ -68,6 +69,7 @@ npm run test:cov            # tests + coverage (what CI uploads to Codecov)
 
 ## Architecture (`src/music`)
 
+- Keep `src/music` free of Vue and of app imports (components, views, composables…); put reactive glue in `src/composables/`: the core stays testable and reusable without the UI. ESLint (`app/music-is-pure` in `eslint.config.js`) fails CI otherwise, and ignores `eslint-disable` comments there: move the boundary only by editing that block, with the user.
 - **Notes are spelled, not pitch classes**: `Note = { letter, alteration }` (`bb` to `##`). C# and Db are different notes; compare pitches with `getPitchClass`, identity with `noteAreEquals`.
 - Keep correct spelling in scales and chords (one letter per degree): that's the point of the app; the old sharp-only model was dropped so flat scales and chords are named correctly.
 - Two different `Interval` types: `scale/types.ts` = step in semitones between scale degrees (1, 2, 3); `chord/types.ts` = named interval from the root (letter steps + semitones).

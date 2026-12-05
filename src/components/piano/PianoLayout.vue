@@ -6,7 +6,12 @@ import { type Note, SEMITONES_PER_OCTAVE } from '@/music/types'
 import { KEYBOARD_OCTAVE_MAX, KEYBOARD_OCTAVE_MIN } from '@/music/player/types'
 import { type Chord } from '@/music/chord/types'
 import { type Scale } from '@/music/scale/types'
-import { isPianoLoaded, pianoLoadPercent, pianoLoadProgress, usePlayer } from '@/music/player'
+import {
+  isPianoLoaded,
+  pianoLoadPercent,
+  pianoLoadProgress,
+  usePlayer,
+} from '@/composables/usePlayer'
 import { chordToMidi, getPitchClass, indexToNote, noteAreEquals } from '@/music/utils'
 
 const player = usePlayer()

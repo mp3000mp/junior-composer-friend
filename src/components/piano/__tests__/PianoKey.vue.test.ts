@@ -5,7 +5,7 @@ import { makeNote } from '../../../test-utils'
 import { createPlayerMock, type PlayerMock } from '@/test-utils/player'
 
 let playerMock: PlayerMock
-vi.mock('@/music/player', () => ({
+vi.mock('@/composables/usePlayer', () => ({
   usePlayer: () => playerMock,
 }))
 

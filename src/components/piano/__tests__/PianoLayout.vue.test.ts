@@ -10,7 +10,7 @@ import { createPlayerMock, type PlayerMock } from '@/test-utils/player'
 const stubs = ['font-aw']
 
 let playerMock: PlayerMock
-vi.mock('@/music/player', () => ({
+vi.mock('@/composables/usePlayer', () => ({
   usePlayer: () => playerMock,
   pianoLoadProgress: ref({ loaded: 1, total: 1 }),
   isPianoLoaded: ref(true),
