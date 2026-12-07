@@ -24,6 +24,7 @@ Before implementing a new feature, open an issue to describe your idea and get a
 - All CI checks must pass (type check, lint, unit tests).
 - Test coverage must not decrease. Add tests for any new logic.
 - Keep changes focused — one concern per PR.
+- UI changes follow the [style guide](docs/style-guide.md).
 
 ## Development setup
 

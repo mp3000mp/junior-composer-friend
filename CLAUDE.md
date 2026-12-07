@@ -31,6 +31,8 @@ Single-page music theory tool: build chords from a scale degree or from a chord 
 | `src/views/` | `HomePage`, `ScaleDegreeForm`, `CustomChordForm` |
 | `deployment/ansible/` | Prod deploy (static build served by Apache, certbot) |
 
+- Follow `docs/style-guide.md` when adding or restyling a view or component, and update it when a visual convention changes: it keeps new pages consistent with the existing ones without re-deriving the conventions from the code.
+
 Stack: Vue 3 + TypeScript, Vite, Vitest + jsdom, Bootstrap (SCSS). Node version: `.nvmrc`.
 
 ## Commands
