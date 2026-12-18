@@ -277,8 +277,9 @@ $highlightedColor: color.adjust($white, $lightness: -5%, $space: hsl);
 
       &.played {
         color: $white;
+        // a cream background needs dark text; a selected key stays amber on hover
         &.highlighted,
-        &:hover {
+        &:hover:not(.selected) {
           color: $black;
         }
       }
