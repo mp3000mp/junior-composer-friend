@@ -28,5 +28,4 @@ Keep it as short as the topic allows: an `idea` can stop at Problem; a `ready` t
 
 ## Tickets
 
-- [2026-12-18-degree-tab-unknown-chord.md](2026-12-18-degree-tab-unknown-chord.md): degree tab shows a bare root for an unrecognised chord
 - [2026-12-18-missing-chord-qualities.md](2026-12-18-missing-chord-qualities.md): qualities the notation parser accepts but cannot name

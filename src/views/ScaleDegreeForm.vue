@@ -29,7 +29,8 @@ const chordName = computed(() => {
   if (chord.value.length === 0) return null
   const root = noteToString(chord.value[0])
   const qualities = getEligibleChordQualities(chord.value)
-  return qualities.length > 0 ? formatChordName(chord.value[0], qualities[0]) : root
+  // a bare root would read as a major triad: "?" says the chord has no name here
+  return qualities.length > 0 ? formatChordName(chord.value[0], qualities[0]) : `${root}?`
 })
 </script>
 

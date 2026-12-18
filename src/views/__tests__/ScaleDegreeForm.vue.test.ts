@@ -45,7 +45,8 @@ describe('ScaleDegreeForm.vue', () => {
   })
 
   // E melodic minor VII 7sus4 is D# G A C#: same pitches as D#7b5, but G is a 4th, not a 3rd
-  test('shows the bare root when the spelling matches no quality', async () => {
+  // a bare root would read as a major triad
+  test('marks an unnamed chord with "?" after its root', async () => {
     const wrapper = mount(Component, { global: { stubs } })
     const [scaleSelect, structureSelect] = wrapper.findAll('select')
     await scaleSelect.setValue('melodicMinor')
@@ -54,7 +55,6 @@ describe('ScaleDegreeForm.vue', () => {
       .findAll('button')
       .find((b) => b.text() === 'VII')!
       .trigger('click')
-    expect(wrapper.text()).toContain('D#')
-    expect(wrapper.text()).not.toContain('D#7b5')
+    expect(wrapper.find('.fs-4').text()).toBe('D#?')
   })
 })
