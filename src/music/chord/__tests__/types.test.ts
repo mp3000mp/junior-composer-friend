@@ -38,3 +38,31 @@ describe('chord vocabulary: parser and analyzer agree', () => {
     })
   }
 })
+
+describe('chord vocabulary: names', () => {
+  // other spellings of the same chords, as a user may type them in "By notation"
+  test.each([
+    ['C7(#9)', ChordQualityEnum.DominantSeventhSharpNinth],
+    ['C7(b5)', ChordQualityEnum.DominantSeventhFlatFifth],
+    ['Cmaj7(#11)', ChordQualityEnum.MajorSeventhSharpEleventh],
+    ['CΔ7#11', ChordQualityEnum.MajorSeventhSharpEleventh],
+    ['Cm7(b9)', ChordQualityEnum.MinorSeventhFlatNinth],
+    ['CΔ11', ChordQualityEnum.MajorEleventh],
+    ['CM13', ChordQualityEnum.MajorThirteenth],
+    ['C-6/9', ChordQualityEnum.MinorSixthNinth],
+    ['C7-5', ChordQualityEnum.DominantSeventhFlatFifth],
+    ['C-7b9', ChordQualityEnum.MinorSeventhFlatNinth],
+    ['CM7+11', ChordQualityEnum.MajorSeventhSharpEleventh],
+  ])('"%s" is fully recognized and named %s', (input, quality) => {
+    const { chord, inputSegments } = parseCustomQuality(input)
+    expect(inputSegments.filter((s) => s.ignored)).toEqual([])
+    expect(getEligibleChordQualities(chord)).toEqual([quality])
+  })
+
+  test('no two qualities share the same pitch classes on one root', () => {
+    const pitchClassSets = (Object.values(ChordQualityEnum) as ChordQualityEnum[]).map((q) =>
+      [...new Set(CHORD_QUALITIES[q].map((i) => i.semitones % 12))].sort((a, b) => a - b).join(),
+    )
+    expect(new Set(pitchClassSets).size).toBe(pitchClassSets.length)
+  })
+})

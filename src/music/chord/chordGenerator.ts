@@ -85,7 +85,12 @@ const QUALITY_RULES: QualityRule[] = [
     notIfIncludes: ['add13'],
     sets: { seventh: 'b', ninth: '', eleventh: '', thirteenth: '' },
   },
-  { tokens: ['11'], notIfIncludes: ['add11'], sets: { seventh: 'b', ninth: '', eleventh: '' } },
+  // unlike 11, a #11 implies no 7th nor 9th: 7#11 and maj7#11 have no 9th, 9#11 names it
+  {
+    tokens: ['11'],
+    notIfIncludes: ['add11', '#11', '+11'],
+    sets: { seventh: 'b', ninth: '', eleventh: '' },
+  },
   { tokens: ['9'], notIfIncludes: ['add9', '6/9', 'b9', '#9'], sets: { seventh: 'b', ninth: '' } },
 
   // Explicit extensions (override cascades above)

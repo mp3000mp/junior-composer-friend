@@ -200,6 +200,13 @@ export enum ChordQualityEnum {
   AugmentedEleventh = 'augmentedEleventh',
   DominantThirteenth = 'dominantThirteenth',
   MinorThirteenth = 'minorThirteenth',
+  DominantSeventhSharpNinth = 'dominantSeventhSharpNinth',
+  DominantSeventhFlatFifth = 'dominantSeventhFlatFifth',
+  MajorSeventhSharpEleventh = 'majorSeventhSharpEleventh',
+  MinorSeventhFlatNinth = 'minorSeventhFlatNinth',
+  MajorEleventh = 'majorEleventh',
+  MajorThirteenth = 'majorThirteenth',
+  MinorSixthNinth = 'minorSixthNinth',
 }
 
 export const ChordQualityLabels: Record<ChordQualityEnum, string> = {
@@ -237,6 +244,13 @@ export const ChordQualityLabels: Record<ChordQualityEnum, string> = {
   [ChordQualityEnum.AugmentedEleventh]: '9#11',
   [ChordQualityEnum.DominantThirteenth]: '13',
   [ChordQualityEnum.MinorThirteenth]: 'm13',
+  [ChordQualityEnum.DominantSeventhSharpNinth]: '7#9',
+  [ChordQualityEnum.DominantSeventhFlatFifth]: '7b5',
+  [ChordQualityEnum.MajorSeventhSharpEleventh]: 'maj7#11',
+  [ChordQualityEnum.MinorSeventhFlatNinth]: 'm7b9',
+  [ChordQualityEnum.MajorEleventh]: 'maj11',
+  [ChordQualityEnum.MajorThirteenth]: 'maj13',
+  [ChordQualityEnum.MinorSixthNinth]: 'm6/9',
 }
 
 export const CHORD_QUALITIES: Record<ChordQualityEnum, Interval[]> = {
@@ -426,5 +440,56 @@ export const CHORD_QUALITIES: Record<ChordQualityEnum, Interval[]> = {
     Interval.MajorNinth,
     Interval.Eleventh,
     Interval.MajorThirteenth,
+  ],
+  [ChordQualityEnum.DominantSeventhSharpNinth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.AugmentedNinth,
+  ],
+  [ChordQualityEnum.DominantSeventhFlatFifth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.DiminishedFifth,
+    Interval.MinorSeventh,
+  ],
+  [ChordQualityEnum.MajorSeventhSharpEleventh]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+    Interval.AugmentedEleventh,
+  ],
+  [ChordQualityEnum.MinorSeventhFlatNinth]: [
+    Interval.Tonic,
+    Interval.MinorThird,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.MinorNinth,
+  ],
+  [ChordQualityEnum.MajorEleventh]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+    Interval.MajorNinth,
+    Interval.Eleventh,
+  ],
+  [ChordQualityEnum.MajorThirteenth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+    Interval.MajorNinth,
+    Interval.Eleventh,
+    Interval.MajorThirteenth,
+  ],
+  [ChordQualityEnum.MinorSixthNinth]: [
+    Interval.Tonic,
+    Interval.MinorThird,
+    Interval.Fifth,
+    Interval.MajorSixth,
+    Interval.MajorNinth,
   ],
 }

@@ -28,4 +28,6 @@ Keep it as short as the topic allows: an `idea` can stop at Problem; a `ready` t
 
 ## Tickets
 
-None yet.
+- [2026-12-18-degree-tab-unknown-chord.md](2026-12-18-degree-tab-unknown-chord.md): degree tab shows a bare root for an unrecognised chord
+- [2026-12-18-degree-tab-name-ignores-spelling.md](2026-12-18-degree-tab-name-ignores-spelling.md): degree tab names chords from pitch classes, ignoring spelling
+- [2026-12-18-missing-chord-qualities.md](2026-12-18-missing-chord-qualities.md): qualities the notation parser accepts but cannot name

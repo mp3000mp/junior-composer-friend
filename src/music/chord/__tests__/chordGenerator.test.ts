@@ -399,6 +399,68 @@ describe('music/chordGenerator.ts', () => {
       ],
     },
     {
+      // a #11 does not imply the 9th (unlike 11): 7#11 and maj7#11 have none, 9#11 names it
+      customQuality: 'C7#11',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('F', '#'),
+      ],
+    },
+    {
+      // without a 7th written, a #11 adds neither a 7th nor a 9th
+      customQuality: 'C(#11)',
+      expected: [makeNote('C'), makeNote('E'), makeNote('G'), makeNote('F', '#')],
+    },
+    {
+      customQuality: 'C6#11',
+      expected: [makeNote('C'), makeNote('E'), makeNote('G'), makeNote('A'), makeNote('F', '#')],
+    },
+    {
+      customQuality: 'C7+11',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('F', '#'),
+      ],
+    },
+    {
+      customQuality: 'Cmaj7#11',
+      expected: [makeNote('C'), makeNote('E'), makeNote('G'), makeNote('B'), makeNote('F', '#')],
+    },
+    {
+      customQuality: 'C7#9',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D', '#'),
+      ],
+    },
+    {
+      customQuality: 'C7b5',
+      expected: [makeNote('C'), makeNote('E'), makeNote('G', 'b'), makeNote('B', 'b')],
+    },
+    {
+      customQuality: 'Cm7b9',
+      expected: [
+        makeNote('C'),
+        makeNote('E', 'b'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D', 'b'),
+      ],
+    },
+    {
+      customQuality: 'Cm6/9',
+      expected: [makeNote('C'), makeNote('E', 'b'), makeNote('G'), makeNote('A'), makeNote('D')],
+    },
+    {
       customQuality: 'Cmaj9#11',
       expected: [
         makeNote('C'),
