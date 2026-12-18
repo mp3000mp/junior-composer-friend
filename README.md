@@ -17,6 +17,9 @@ A small interactive music theory tool to explore chords and scales on a virtual 
     <td align="center"><b>By notation</b><br>Type any chord name to see it on the piano<br><br><img src="docs/screenshots/Screenshot_1.png" alt="By notation — D6/9 chord"></td>
     <td align="center"><b>By scale degree</b><br>Pick a root, scale, degree and chord type<br><br><img src="docs/screenshots/Screenshot_2.png" alt="By scale degree — Eb9 in A mixolydian"></td>
   </tr>
+  <tr>
+    <td align="center" colspan="2"><b>By notes</b><br>Click keys to name the chord, or preview the closest ones<br><br><img src="docs/screenshots/Screenshot_3.png" alt="By notes — B D F G, Bdim7 suggested"></td>
+  </tr>
 </table>
 
 
