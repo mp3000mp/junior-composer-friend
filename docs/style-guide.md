@@ -21,6 +21,7 @@ Source of truth for values: [`src/assets/style/bootstrap/vars-override.scss`](..
 | Accent | `$primary` | `#a56702` | selectable buttons, active state, links |
 | Accent hover | `$orange` (`$link-hover-color`) | `#ffa90a` | link hover and underline |
 | Music red | `$red` | `#870606` | piano only: chord root (text), scale root (key) |
+| Music blue | `$blue` | `#006ef5` | piano only: key to add in a preview |
 | Border | `$border-color` | cream at 15 % | tabs, inputs |
 | Feedback | Bootstrap `danger`, `warning` | defaults | inline error / warning messages |
 
@@ -71,6 +72,19 @@ footer (surface)     credits + version
 | Played note | its name, in bold, at the bottom of the key |
 | Chord root | name in red |
 | Hover | same as "in the scale" |
+| Selected key ("By notes") | amber fill (`$primary`), name in cream; the root's name in red, as on the other tabs |
+| Former root (another root hovered) | name in pale red: the hovered chord's root takes the red |
+| Focused key ("By notes") | `$orange` outline: the keys are buttons, Tab and Enter/Space work |
+| Key to add (suggestion preview) | pale blue fill, `$blue` inset outline, its name |
+| Key to remove (suggestion preview) | its own white or black under orange stripes, orange inset outline, name struck |
+
+- No animation on the piano: a preview appears and goes with the hover or focus of its suggestion.
+
+## Result above the piano
+
+- A result that changes length (the "By notes" chord, its suggestions) sits in a block of fixed height, sized for its longest content down to a 320px phone: the piano under it never moves.
+- "Nothing found" is a muted title (`fs-5 fw-bold text-secondary`), the found chord the usual `fs-4 fw-bold`.
+- Chords to switch to with the same keys (other roots): `btn-outline-primary`, bold. Suggestions that change a key: `btn-outline-secondary`, so the two read apart. "show N more": `btn-link text-secondary`.
 
 ## Bootstrap modules
 

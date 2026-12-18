@@ -3,7 +3,11 @@ import { computed, onMounted, onUnmounted, type Ref, ref, watch } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import PianoKey from '@/components/piano/PianoKey.vue'
 import { type Note, SEMITONES_PER_OCTAVE } from '@/music/types'
-import { KEYBOARD_OCTAVE_MAX, KEYBOARD_OCTAVE_MIN } from '@/music/player/types'
+import {
+  KEY_PLAY_DURATION_MS,
+  KEYBOARD_OCTAVE_MAX,
+  KEYBOARD_OCTAVE_MIN,
+} from '@/music/player/types'
 import { type Chord } from '@/music/chord/types'
 import { type Scale } from '@/music/scale/types'
 import {
@@ -16,14 +20,32 @@ import { chordToMidi, getPitchClass, indexToNote, noteAreEquals } from '@/music/
 
 const player = usePlayer()
 
+/** Keys to add and remove, and the root they would have, shown while a chord is hovered. */
+export type PianoPreview = { add: number[]; remove: number[]; root?: number }
+
 export type PianoLayoutProp = {
   scale: Scale
   chord: Chord
+  /**
+   * Selection mode when set: keys are picked by clicking (v-model:selected), named from
+   * `labels`, and play/arpeggio play them as they are. Without it the piano shows `chord`.
+   */
+  selected?: number[]
+  labels?: Map<number, Note>
+  rootPitchClass?: number | null
+  /** Keys to add / remove, marked while a suggestion is hovered. */
+  preview?: PianoPreview | null
 }
 
 const props = defineProps<PianoLayoutProp>()
+const emit = defineEmits<{ 'update:selected': [midis: number[]] }>()
+
+const isSelectionMode = computed(() => props.selected !== undefined)
 
 type KeyNote = {
+  isFormerRoot: boolean
+  isToAdd: boolean
+  isToRemove: boolean
   isHighlighted: boolean
   isPlayed: boolean
   isChordRoot: boolean
@@ -47,8 +69,29 @@ const pianoNotes = computed(() => {
     for (let semitone = 0; semitone < SEMITONES_PER_OCTAVE; semitone++) {
       const chromaticNote = indexToNote(semitone)
       const midi = (octave + 1) * SEMITONES_PER_OCTAVE + semitone
+      if (isSelectionMode.value) {
+        keyNotes.push({
+          isToAdd: props.preview?.add.includes(midi) ?? false,
+          isToRemove: props.preview?.remove.includes(midi) ?? false,
+          isHighlighted: false,
+          isPlayed: props.selected!.includes(midi),
+          isChordRoot: semitone === (props.preview?.root ?? props.rootPitchClass),
+          isFormerRoot:
+            props.preview?.root !== undefined &&
+            props.preview.root !== props.rootPitchClass &&
+            semitone === props.rootPitchClass,
+          isScaleRoot: false,
+          isBlack: chromaticNote.alteration === '#',
+          note: props.labels?.get(midi) ?? chromaticNote,
+          midi,
+        })
+        continue
+      }
       const chordNote = chordNotesByMidi.value.get(midi)
       keyNotes.push({
+        isToAdd: false,
+        isToRemove: false,
+        isFormerRoot: false,
         isHighlighted: scalePitchClasses.value.includes(semitone),
         isPlayed: chordNote !== undefined,
         isChordRoot: props.chord.length > 0 && noteAreEquals(chromaticNote, props.chord[0]),
@@ -62,11 +105,41 @@ const pianoNotes = computed(() => {
   return keyNotes
 })
 
+const ARPEGGIO_DELAY_MS = 400
+
+function play(delayMs: number) {
+  if (isSelectionMode.value) {
+    // what is shown is what is heard: the keys as they are, bass first
+    player.playMidis(
+      [...props.selected!].sort((a, b) => a - b),
+      delayMs,
+    )
+    return
+  }
+  player.playChord(props.chord, delayMs)
+}
 function playPlainChord() {
-  player.playChord(props.chord)
+  play(0)
 }
 function playArpeggiatedChord() {
-  player.playChord(props.chord, 400)
+  play(ARPEGGIO_DELAY_MS)
+}
+
+/** Selecting a key plays it; deselecting is silent. */
+function toggleKey(midi: number) {
+  const selected = props.selected ?? []
+  if (selected.includes(midi)) {
+    emit(
+      'update:selected',
+      selected.filter((m) => m !== midi),
+    )
+    return
+  }
+  player.playMidi(midi, KEY_PLAY_DURATION_MS)
+  emit(
+    'update:selected',
+    [...selected, midi].sort((a, b) => a - b),
+  )
 }
 
 const volumeRange = 100
@@ -113,6 +186,11 @@ onClickOutside(volumeContainer, () => hideVolumeSlider())
           :is-black="keyNote.isBlack"
           :note="keyNote.note"
           :midi="keyNote.midi"
+          :selectable="isSelectionMode"
+          :is-to-add="keyNote.isToAdd"
+          :is-to-remove="keyNote.isToRemove"
+          :is-former-root="keyNote.isFormerRoot"
+          @toggle="toggleKey"
         />
       </div>
     </div>
@@ -150,6 +228,7 @@ onClickOutside(volumeContainer, () => hideVolumeSlider())
           </div>
         </span>
       </template>
+      <slot name="controls" />
     </div>
   </div>
 </template>
@@ -222,6 +301,49 @@ $highlightedColor: color.adjust($white, $lightness: -5%, $space: hsl);
 
     &.chord-root {
       color: color.adjust($red, $lightness: 20%, $space: hsl) !important;
+    }
+
+    // selection mode ("By notes")
+    &.selected,
+    &.selected:hover {
+      background-color: $primary;
+      color: $white;
+    }
+    &:focus-visible {
+      outline: 2px solid $orange;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+    // the root a hovered chord would replace: still marked, paler than the root
+    &.former-root {
+      color: color.adjust($red, $lightness: 60%, $space: hsl) !important;
+    }
+    &.to-add {
+      background-color: color.adjust($blue, $lightness: 40%, $space: hsl);
+      box-shadow: inset 0 0 0 3px $blue;
+      color: $black;
+    }
+    &.to-remove {
+      background-image: repeating-linear-gradient(
+        135deg,
+        rgba($orange, 0.55) 0 5px,
+        transparent 5px 10px
+      );
+      box-shadow: inset 0 0 0 3px color.adjust($orange, $lightness: -10%, $space: hsl);
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+
+      // the key's own colour under the stripes: amber would read as "kept"
+      &.white,
+      &.white:hover {
+        background-color: white;
+        color: $black;
+      }
+      &.black,
+      &.black:hover {
+        background-color: black;
+        color: $white;
+      }
     }
   }
 

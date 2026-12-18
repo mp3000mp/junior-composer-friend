@@ -7,6 +7,7 @@ const router = createRouter({
     { path: '/', redirect: '/notation' },
     { path: '/degree', name: 'degree', component: HomePage },
     { path: '/notation', name: 'notation', component: HomePage },
+    { path: '/notes', name: 'notes', component: HomePage },
   ],
 })
 

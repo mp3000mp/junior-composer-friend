@@ -69,4 +69,19 @@ describe('player.ts', () => {
     expect(mockStart).toHaveBeenNthCalledWith(2, expect.objectContaining({ note: 72 })) // B#4 = C5
     expect(mockStart).toHaveBeenNthCalledWith(3, expect.objectContaining({ note: 75 })) // D#5
   })
+
+  test('should play keys as given, arpeggiated with a delay', () => {
+    player.playMidis([52, 55, 60], 400)
+    expect(mockStart.mock.calls.map(([call]) => [call.note, call.time])).toEqual([
+      [52, 0],
+      [55, 0.4],
+      [60, 0.8],
+    ])
+  })
+
+  test('should play nothing for no key', () => {
+    player.playMidis([])
+    player.playChord([])
+    expect(mockStart).not.toHaveBeenCalled()
+  })
 })

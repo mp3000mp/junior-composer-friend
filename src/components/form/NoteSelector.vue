@@ -1,9 +1,22 @@
 <script setup lang="ts">
-import { noteFromString, noteToString } from '@/music/utils'
-import { type Note, NOTE_LETTERS, type NoteString } from '@/music/types'
-import { computed, ref, watch } from 'vue'
+import { getPitchClass, noteFromString, noteToString } from '@/music/utils'
+import { type AlterationSide, type Note, NOTE_LETTERS, type NoteString } from '@/music/types'
+import { computed, useId, watch } from 'vue'
 
 const model = defineModel<Note>({ required: true })
+/**
+ * The #/b toggle. Bind it to read or drive it; null = untouched: no side pressed, the grid
+ * follows the note's own spelling.
+ */
+const alterationMode = defineModel<AlterationSide | null>('alteration', { default: '#' })
+
+const props = defineProps<{
+  /** Only these pitch classes can be picked; all of them when absent. */
+  enabledPitchClasses?: number[]
+}>()
+
+// several selectors may be on the page (every tab stays mounted): ids must not collide
+const id = useId()
 
 const stringValue = computed({
   get: () => noteToString(model.value),
@@ -12,18 +25,31 @@ const stringValue = computed({
   },
 })
 
-const alterationMode = ref<'#' | 'b'>('#')
+const shownMode = computed<AlterationSide>(
+  () => alterationMode.value ?? (model.value.alteration.includes('b') ? 'b' : '#'),
+)
 
 const notes = computed<NoteString[]>(() => {
-  if (alterationMode.value === '#') {
+  if (shownMode.value === '#') {
     return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
   }
   return ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 })
 
+function isActive(note: NoteString): boolean {
+  return getPitchClass(noteFromString(note)) === getPitchClass(model.value)
+}
+
+function isDisabled(note: NoteString): boolean {
+  return (
+    props.enabledPitchClasses !== undefined &&
+    !props.enabledPitchClasses.includes(getPitchClass(noteFromString(note)))
+  )
+}
+
 watch(alterationMode, () => {
   const currentNote = noteFromString(stringValue.value)
-  if (currentNote.alteration === '') {
+  if (currentNote.alteration === '' || alterationMode.value === null) {
     return
   }
   if (currentNote.alteration !== alterationMode.value) {
@@ -43,24 +69,24 @@ watch(alterationMode, () => {
       <input
         type="radio"
         class="btn-check"
-        name="alterationMode"
-        id="sharpMode"
+        :name="`${id}-alteration`"
+        :id="`${id}-sharp`"
         autocomplete="off"
         v-model="alterationMode"
         value="#"
       />
-      <label class="btn btn-outline-primary" for="sharpMode">#</label>
+      <label class="btn btn-outline-primary" :for="`${id}-sharp`">#</label>
 
       <input
         type="radio"
         class="btn-check"
-        name="alterationMode"
-        id="flatMode"
+        :name="`${id}-alteration`"
+        :id="`${id}-flat`"
         autocomplete="off"
         v-model="alterationMode"
         value="b"
       />
-      <label class="btn btn-outline-primary" for="flatMode">b</label>
+      <label class="btn btn-outline-primary" :for="`${id}-flat`">b</label>
     </div>
     <div class="gap-1" style="display: grid; grid-template-columns: repeat(6, 1fr)">
       <button
@@ -68,7 +94,8 @@ watch(alterationMode, () => {
         :key="note"
         type="button"
         class="btn btn-sm btn-outline-primary"
-        :class="{ active: stringValue === note }"
+        :class="{ active: isActive(note) && !isDisabled(note) }"
+        :disabled="isDisabled(note)"
         @click="stringValue = note"
       >
         {{ note }}

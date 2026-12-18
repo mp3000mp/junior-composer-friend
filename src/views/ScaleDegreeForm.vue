@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { type Note } from '@/music/types'
-import { ChordStructureEnum, ChordQualityLabels } from '@/music/chord/types'
+import { ChordStructureEnum } from '@/music/chord/types'
+import { chordName as formatChordName } from '@/music/chord/chordName'
 import { ScaleEnum, type NaturalDegree, SCALE_INTERVALS } from '@/music/scale/types'
 import PianoLayout from '@/components/piano/PianoLayout.vue'
 import NoteSelector from '@/components/form/NoteSelector.vue'
@@ -28,7 +29,7 @@ const chordName = computed(() => {
   if (chord.value.length === 0) return null
   const root = noteToString(chord.value[0])
   const qualities = getEligibleChordQualities(chord.value)
-  return qualities.length > 0 ? root + ChordQualityLabels[qualities[0]] : root
+  return qualities.length > 0 ? formatChordName(chord.value[0], qualities[0]) : root
 })
 </script>
 

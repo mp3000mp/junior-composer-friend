@@ -23,6 +23,7 @@ describe('PianoLayout.vue', () => {
     playerMock = createPlayerMock({
       playChord: vi.fn(),
       playMidi: vi.fn(),
+      playMidis: vi.fn(),
       preload: vi.fn(),
     })
     defaultProps = {
@@ -106,5 +107,101 @@ describe('PianoLayout.vue', () => {
       .filter((k) => k.props('isPlayed'))
       .map((k) => k.props('midi'))
     expect(playedMidis).toEqual(chordToMidi(chord))
+  })
+
+  describe('selection mode', () => {
+    const E3 = 52
+    const G3 = 55
+    const C4 = 60
+    const keyAt = (wrapper: ReturnType<typeof mount>, midi: number) =>
+      wrapper.findAllComponents(PianoKey).find((k) => k.props('midi') === midi)!
+
+    test('a click on a free key selects it and plays it', async () => {
+      const wrapper = mount(Component, {
+        props: { scale: [], chord: [], selected: [C4] },
+        global: { stubs },
+      })
+      await keyAt(wrapper, E3).trigger('click')
+      expect(wrapper.emitted('update:selected')).toEqual([[[E3, C4]]])
+      expect(playerMock.playMidi).toHaveBeenCalledWith(E3, 500)
+    })
+
+    test('a click on a selected key deselects it silently (criterion 13)', async () => {
+      const wrapper = mount(Component, {
+        props: { scale: [], chord: [], selected: [E3, C4] },
+        global: { stubs },
+      })
+      await keyAt(wrapper, E3).trigger('click')
+      expect(wrapper.emitted('update:selected')).toEqual([[[C4]]])
+      expect(playerMock.playMidi).not.toHaveBeenCalled()
+    })
+
+    test('names the selected keys from labels, the root in red', () => {
+      const wrapper = mount(Component, {
+        props: {
+          scale: [],
+          chord: [],
+          selected: [E3, G3, C4],
+          labels: new Map([
+            [E3, makeNote('F', 'b')],
+            [G3, makeNote('G')],
+            [C4, makeNote('C')],
+          ]),
+          rootPitchClass: 0,
+        },
+        global: { stubs },
+      })
+      expect(keyAt(wrapper, E3).text()).toBe('Fb')
+      expect(keyAt(wrapper, E3).classes()).toContain('selected')
+      expect(keyAt(wrapper, C4).classes()).toContain('chord-root')
+      expect(keyAt(wrapper, E3).classes()).not.toContain('chord-root')
+      expect(keyAt(wrapper, 62).text()).toBe('')
+    })
+
+    test('marks the keys of a preview (criterion 10)', () => {
+      const wrapper = mount(Component, {
+        props: {
+          scale: [],
+          chord: [],
+          selected: [E3, G3, C4],
+          labels: new Map([
+            [G3, makeNote('G')],
+            [56, makeNote('A', 'b')],
+          ]),
+          preview: { add: [56], remove: [G3] },
+        },
+        global: { stubs },
+      })
+      expect(keyAt(wrapper, 56).classes()).toContain('to-add')
+      expect(keyAt(wrapper, 56).text()).toBe('Ab')
+      expect(keyAt(wrapper, G3).classes()).toContain('to-remove')
+      expect(keyAt(wrapper, G3).text()).toBe('G')
+    })
+
+    test('play and arpeggio play the selected keys, bass first (criterion 17)', async () => {
+      const wrapper = mount(Component, {
+        props: { scale: [], chord: [makeNote('A')], selected: [C4, E3, G3] },
+        global: { stubs },
+      })
+      const icons = wrapper.findAll('font-aw-stub')
+      await icons[0].trigger('click')
+      await icons[1].trigger('click')
+      expect(playerMock.playMidis).toHaveBeenNthCalledWith(1, [E3, G3, C4], 0)
+      expect(playerMock.playMidis).toHaveBeenNthCalledWith(2, [E3, G3, C4], 400)
+      expect(playerMock.playChord).not.toHaveBeenCalled()
+    })
+
+    test('without selection, a click only plays the key', async () => {
+      const wrapper = mount(Component, { props: { ...defaultProps }, global: { stubs } })
+      await keyAt(wrapper, E3).trigger('click')
+      expect(playerMock.playMidi).toHaveBeenCalledWith(E3, 500)
+      expect(wrapper.emitted('update:selected')).toBeUndefined()
+      // a chord key is played, not selected, and not a toggle button
+      const played = keyAt(wrapper, chordToMidi(defaultProps.chord)[0])
+      expect(played.classes()).toContain('played')
+      expect(played.classes()).not.toContain('selected')
+      expect(played.attributes('aria-pressed')).toBeUndefined()
+      expect(played.attributes('tabindex')).toBeUndefined()
+    })
   })
 })

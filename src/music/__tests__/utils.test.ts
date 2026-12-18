@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { chordToMidi, noteAreEquals, noteToString } from '@/music/utils'
+import { chordToMidi, noteAreEquals, noteToString, midiToPitchClass } from '@/music/utils'
 import { type Note } from '@/music/types'
 import { makeNote } from '../../test-utils'
 
@@ -77,5 +77,9 @@ describe('music/utils.ts', () => {
     test(`chordToMidi with ${label}`, () => {
       expect(chordToMidi(chord)).toEqual(expected)
     })
+  })
+
+  test('midiToPitchClass folds a key into [0, 11]', () => {
+    expect([48, 60, 61, 83].map(midiToPitchClass)).toEqual([0, 0, 1, 11])
   })
 })

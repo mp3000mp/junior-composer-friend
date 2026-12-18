@@ -493,3 +493,84 @@ export const CHORD_QUALITIES: Record<ChordQualityEnum, Interval[]> = {
     Interval.MajorNinth,
   ],
 }
+
+// which degree of the chord an interval is, whatever its alteration
+export const isFifth = (interval: Interval) =>
+  interval.diatonicSteps === Interval.Fifth.diatonicSteps
+const isSeventh = (interval: Interval) =>
+  interval.diatonicSteps === Interval.MinorSeventh.diatonicSteps
+export const isNinth = (interval: Interval) =>
+  interval.diatonicSteps === Interval.MajorNinth.diatonicSteps
+export const isEleventh = (interval: Interval) =>
+  interval.diatonicSteps === Interval.Eleventh.diatonicSteps
+export const isThirteenth = (interval: Interval) =>
+  interval.diatonicSteps === Interval.MajorThirteenth.diatonicSteps
+
+/**
+ * Intervals a voicing may leave out and still be named by this quality: the perfect fifth in
+ * chords with a 7th (not in triads, 6, add9…: C E A must read Am/C, not "C6 no 5th"), the 9th
+ * when an 11th or 13th is there, unless the label names it (9#11), and the 11th in 13th chords.
+ * Never the third nor an altered fifth: they define the quality.
+ */
+export function getOptionalIntervals(quality: ChordQualityEnum): Interval[] {
+  const intervals = CHORD_QUALITIES[quality]
+  const hasSeventh = intervals.some(isSeventh)
+  const hasEleventh = intervals.some(isEleventh)
+  const hasThirteenth = intervals.some(isThirteenth)
+  const namesNinth = ChordQualityLabels[quality].includes('9')
+  return intervals.filter(
+    (interval) =>
+      (hasSeventh && interval === Interval.Fifth) ||
+      (isNinth(interval) && (hasEleventh || hasThirteenth) && !namesNinth) ||
+      (isEleventh(interval) && hasThirteenth),
+  )
+}
+
+/**
+ * How common a quality is, lower first: the last tie-break between suggestions, so that a
+ * plain triad comes before a 13th. Typed per quality so that a new one cannot be forgotten.
+ */
+export const QUALITY_FREQUENCY_TIER: Record<ChordQualityEnum, number> = {
+  [ChordQualityEnum.Major]: 0,
+  [ChordQualityEnum.Minor]: 0,
+  [ChordQualityEnum.Diminished]: 0,
+  [ChordQualityEnum.Augmented]: 0,
+  [ChordQualityEnum.DominantSeventh]: 1,
+  [ChordQualityEnum.MinorSeventh]: 1,
+  [ChordQualityEnum.MajorSeventh]: 1,
+  [ChordQualityEnum.HalfDiminished]: 1,
+  [ChordQualityEnum.DiminishedSeventh]: 1,
+  [ChordQualityEnum.MajorSixth]: 2,
+  [ChordQualityEnum.MinorSixth]: 2,
+  [ChordQualityEnum.SuspendedSecond]: 2,
+  [ChordQualityEnum.SuspendedFourth]: 2,
+  [ChordQualityEnum.SeventhSuspendedSecond]: 2,
+  [ChordQualityEnum.SeventhSuspendedFourth]: 2,
+  [ChordQualityEnum.AddedNinth]: 2,
+  [ChordQualityEnum.MinorAddedNinth]: 2,
+  [ChordQualityEnum.AddedEleventh]: 2,
+  [ChordQualityEnum.MinorAddedEleventh]: 2,
+  [ChordQualityEnum.MajorSixthNinth]: 2,
+  [ChordQualityEnum.MinorSixthNinth]: 2,
+  [ChordQualityEnum.MinorMajorSeventh]: 3,
+  [ChordQualityEnum.AugmentedMajorSeventh]: 3,
+  [ChordQualityEnum.AugmentedSeventh]: 3,
+  [ChordQualityEnum.DominantSeventhFlatFifth]: 3,
+  [ChordQualityEnum.DominantNinth]: 3,
+  [ChordQualityEnum.MinorNinth]: 3,
+  [ChordQualityEnum.MajorNinth]: 3,
+  [ChordQualityEnum.DominantSeventhFlatNinth]: 3,
+  [ChordQualityEnum.DominantSeventhSharpNinth]: 3,
+  [ChordQualityEnum.MinorSeventhFlatNinth]: 3,
+  [ChordQualityEnum.NinthSuspendedFourth]: 3,
+  [ChordQualityEnum.DominantEleventh]: 4,
+  [ChordQualityEnum.MinorEleventh]: 4,
+  [ChordQualityEnum.MajorEleventh]: 4,
+  [ChordQualityEnum.AugmentedEleventh]: 4,
+  [ChordQualityEnum.MajorSeventhSharpEleventh]: 4,
+  [ChordQualityEnum.DominantThirteenth]: 4,
+  [ChordQualityEnum.MinorThirteenth]: 4,
+  [ChordQualityEnum.MajorThirteenth]: 4,
+  // never suggested: the analysis needs 3 notes
+  [ChordQualityEnum.Power]: 5,
+}

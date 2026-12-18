@@ -3,13 +3,17 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ScaleDegreeForm from '@/views/ScaleDegreeForm.vue'
 import CustomChordForm from '@/views/CustomChordForm.vue'
+import NotesChordForm from '@/views/NotesChordForm.vue'
 
-type Tab = 'degree' | 'notation'
+const TABS = ['degree', 'notation', 'notes'] as const
+type Tab = (typeof TABS)[number]
 
 const route = useRoute()
 const router = useRouter()
 
-const activeTab = computed<Tab>(() => (route.name === 'degree' ? 'degree' : 'notation'))
+const activeTab = computed<Tab>(() =>
+  TABS.includes(route.name as Tab) ? (route.name as Tab) : 'notation',
+)
 
 function setTab(tab: Tab) {
   router.push({ name: tab })
@@ -38,6 +42,15 @@ function setTab(tab: Tab) {
             <font-aw icon="pen" class="me-2" />By notation
           </button>
         </li>
+        <li class="nav-item">
+          <button
+            class="nav-link"
+            :class="{ active: activeTab === 'notes' }"
+            @click="setTab('notes')"
+          >
+            <font-aw icon="keyboard" class="me-2" />By notes
+          </button>
+        </li>
       </ul>
     </div>
 
@@ -47,6 +60,9 @@ function setTab(tab: Tab) {
       </div>
       <div class="tab-pane" :class="{ 'show active': activeTab === 'notation' }">
         <custom-chord-form />
+      </div>
+      <div class="tab-pane" :class="{ 'show active': activeTab === 'notes' }">
+        <notes-chord-form />
       </div>
     </div>
   </main>

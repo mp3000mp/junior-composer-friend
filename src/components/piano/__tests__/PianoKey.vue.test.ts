@@ -49,4 +49,38 @@ describe('PianoKey.vue', () => {
     await parent.trigger('click')
     expect(playerMock.playMidi).toHaveBeenCalledTimes(2)
   })
+
+  describe('selectable', () => {
+    test('a click toggles the key and plays nothing', async () => {
+      const wrapper = mount(Component, { props: { ...defaultProps, selectable: true } })
+      await wrapper.trigger('click')
+      expect(wrapper.emitted('toggle')).toEqual([[60]])
+      expect(playerMock.playMidi).not.toHaveBeenCalled()
+    })
+
+    test('Enter and Space toggle it too: the keys work without a mouse', async () => {
+      const wrapper = mount(Component, { props: { ...defaultProps, selectable: true } })
+      expect(wrapper.attributes('tabindex')).toBe('0')
+      await wrapper.trigger('keydown', { key: 'Enter' })
+      await wrapper.trigger('keydown', { key: ' ' })
+      expect(wrapper.emitted('toggle')).toEqual([[60], [60]])
+    })
+
+    test('is a toggle button named with its octave', () => {
+      const wrapper = mount(Component, {
+        props: { ...defaultProps, selectable: true, isPlayed: true },
+      })
+      expect(wrapper.attributes('role')).toBe('button')
+      expect(wrapper.attributes('aria-pressed')).toBe('true')
+      expect(wrapper.attributes('aria-label')).toBe('C4')
+    })
+
+    test('a key to remove keeps its name, struck by its class', () => {
+      const wrapper = mount(Component, {
+        props: { ...defaultProps, selectable: true, isPlayed: true, isToRemove: true },
+      })
+      expect(wrapper.text()).toBe('C')
+      expect(wrapper.classes()).toContain('to-remove')
+    })
+  })
 })

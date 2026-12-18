@@ -68,14 +68,19 @@ export class Player {
 
   /** Plays the chord as placed by chordToMidi; a delay > 0 arpeggiates it. */
   public playChord(chord: Chord, delayMs: number = 0) {
-    if (chord.length === 0) {
+    this.playMidis(chordToMidi(chord), delayMs)
+  }
+
+  /** Plays the keys in the given order; a delay > 0 arpeggiates them. */
+  public playMidis(midis: number[], delayMs: number = 0) {
+    if (midis.length === 0) {
       return
     }
 
     const playedChordDurationMs = 0 === delayMs ? 1000 : delayMs
-    const totalDurationMs = chord.length * delayMs + playedChordDurationMs
+    const totalDurationMs = midis.length * delayMs + playedChordDurationMs
 
-    this.play(chordToMidi(chord), (i) => totalDurationMs - delayMs * i, delayMs)
+    this.play(midis, (i) => totalDurationMs - delayMs * i, delayMs)
   }
 }
 

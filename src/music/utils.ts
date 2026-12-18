@@ -89,6 +89,11 @@ export function noteAreEquals(noteA: Note, noteB: Note): boolean {
   return getPitchClass(noteA) === getPitchClass(noteB)
 }
 
+/** Pitch class in [0, 11] of a piano key. */
+export function midiToPitchClass(midi: number): number {
+  return ((midi % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE
+}
+
 /** MIDI number of a note in its written octave (Cb5 = B4 = 71, B#4 = C5 = 72). */
 export function noteToMidi(note: Note, octave: number): number {
   return (octave + 1) * SEMITONES_PER_OCTAVE + getIntervalFromC(note)

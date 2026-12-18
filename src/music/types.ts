@@ -1,5 +1,7 @@
 export type NoteLetter = 'C' | 'D' | 'E' | 'F' | 'G' | 'A' | 'B'
 export type Alteration = 'bb' | 'b' | '' | '#' | '##'
+/** Which way black keys are spelled: the #/b toggle. */
+export type AlterationSide = '#' | 'b'
 export type NoteString = `${NoteLetter}${Alteration}`
 
 export type Note = {

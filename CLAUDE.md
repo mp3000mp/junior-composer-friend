@@ -21,14 +21,14 @@ Write every rule (here or in the memory) as one bullet in the imperative, follow
 
 ## Overview
 
-Single-page music theory tool: build chords from a scale degree or from a chord name, show them on a virtual piano and play them.
+Single-page music theory tool: build chords from a scale degree or from a chord name, or name the chord of keys picked on the piano; show them on a virtual piano and play them.
 
 | Path | Content |
 |---|---|
 | `src/music/` | Pure TypeScript music theory: notes, scales, chords, player (Web Audio). No Vue. |
 | `src/composables/` | Vue glue around `src/music` (e.g. the player's reactive load state) |
 | `src/components/` | `form/` selectors, `piano/` keyboard |
-| `src/views/` | `HomePage`, `ScaleDegreeForm`, `CustomChordForm` |
+| `src/views/` | `HomePage`, `ScaleDegreeForm`, `CustomChordForm`, `NotesChordForm` |
 | `deployment/ansible/` | Prod deploy (static build served by Apache, certbot) |
 
 - Follow `docs/style-guide.md` when adding or restyling a view or component, and update it when a visual convention changes: it keeps new pages consistent with the existing ones without re-deriving the conventions from the code.

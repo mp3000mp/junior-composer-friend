@@ -24,6 +24,7 @@ A small interactive music theory tool to explore chords and scales on a virtual 
 
 - **By scale degree** — pick a root note, a scale (Ionian, Dorian, Mixolydian…), a degree (I–VII), and a chord type (triad or tetrad). The resulting chord is named and highlighted on the piano.
 - **By notation** — type any chord name (e.g. `Dm7`, `Fmaj9`) and see it displayed on the piano.
+- **By notes** — click keys on the piano and pick a root: the chord is named, or the closest chords one note away are suggested and previewed on the keys.
 
 
 ## Contributing
