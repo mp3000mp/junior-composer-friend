@@ -43,4 +43,18 @@ describe('ScaleDegreeForm.vue', () => {
     await structureSelect.setValue(structure)
     expect(wrapper.text()).toContain(expected)
   })
+
+  // E melodic minor VII 7sus4 is D# G A C#: same pitches as D#7b5, but G is a 4th, not a 3rd
+  test('shows the bare root when the spelling matches no quality', async () => {
+    const wrapper = mount(Component, { global: { stubs } })
+    const [scaleSelect, structureSelect] = wrapper.findAll('select')
+    await scaleSelect.setValue('melodicMinor')
+    await structureSelect.setValue('seventhSuspendedFourth')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'VII')!
+      .trigger('click')
+    expect(wrapper.text()).toContain('D#')
+    expect(wrapper.text()).not.toContain('D#7b5')
+  })
 })

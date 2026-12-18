@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { getEligibleChordQualities } from '@/music/chord/chordAnalyzer'
 import { type Chord, ChordQualityEnum } from '@/music/chord/types'
 import { makeNote } from '../../../test-utils'
+import { noteToString } from '@/music/utils'
 
 describe('music/chordAnalyzer.ts', () => {
   const getEligibleChordQualitiesTestCases: {
@@ -146,8 +147,25 @@ describe('music/chordAnalyzer.ts', () => {
       expected: [ChordQualityEnum.MinorThirteenth],
     },
   ]
-  getEligibleChordQualitiesTestCases.forEach(({ chord, expected }) => {
-    test(`getEligibleChordQualities with ${chord.join(' ')}`, () => {
+  // a quality matches on spelled intervals, not only on pitch classes
+  const spellingTestCases: { chord: Chord; expected: ChordQualityEnum[] }[] = [
+    {
+      // E is a 4th above B, not the 3rd of a 7b5 (D#)
+      chord: [makeNote('B'), makeNote('E', 'b'), makeNote('F'), makeNote('A')],
+      expected: [],
+    },
+    {
+      // B is a 6th above D, not the dim 7th (Cb)
+      chord: [makeNote('D'), makeNote('F'), makeNote('A', 'b'), makeNote('B')],
+      expected: [],
+    },
+    {
+      chord: [makeNote('D'), makeNote('F'), makeNote('A', 'b'), makeNote('C', 'b')],
+      expected: [ChordQualityEnum.DiminishedSeventh],
+    },
+  ]
+  getEligibleChordQualitiesTestCases.concat(spellingTestCases).forEach(({ chord, expected }) => {
+    test(`getEligibleChordQualities with ${chord.map(noteToString).join(' ')}`, () => {
       const result = getEligibleChordQualities(chord)
       expect(result).toEqual(expected)
     })
