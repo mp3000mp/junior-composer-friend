@@ -151,7 +151,16 @@ const FIRST_CHAR_TOKENS = new Set(
   QUALITY_RULES.filter((r) => r.firstCharOnly).flatMap((r) => r.tokens),
 )
 
-function applyRules(qualityStr: string): Degrees {
+/**
+ * Spellings read as another token, same length so that ignored positions stay aligned: a +9
+ * past the first character is a #9 (C7+9); first, the + is the augmented fifth (C+9).
+ */
+function normalizeQuality(qualityStr: string): string {
+  return qualityStr.replace(/(?<=.)\+9/gu, '#9')
+}
+
+function applyRules(rawQualityStr: string): Degrees {
+  const qualityStr = normalizeQuality(rawQualityStr)
   const arr = Array.from(qualityStr)
   const degrees: Degrees = {
     second: null,
@@ -237,7 +246,7 @@ export type ChordParseResult = {
 }
 
 function getIgnoredPositions(qualityStr: string): boolean[] {
-  const chars = Array.from(qualityStr)
+  const chars = Array.from(normalizeQuality(qualityStr))
   const ignored = chars.map(() => true)
 
   for (const token of QUALITY_TOKENS_SORTED) {

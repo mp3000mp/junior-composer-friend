@@ -135,6 +135,8 @@ describe('music/chordGenerator.ts', () => {
     expect(ignored('Cmaj7')).toBe('')
     expect(ignored('Cm(maj7)')).toBe('')
     expect(ignored('CmMaj7')).toBe('')
+    expect(ignored('C7+9')).toBe('')
+    expect(ignored('C+9')).toBe('')
     expect(ignored('')).toBe('')
   })
 
@@ -467,6 +469,37 @@ describe('music/chordGenerator.ts', () => {
         makeNote('G'),
         makeNote('B', 'b'),
         makeNote('D', '#'),
+      ],
+    },
+    {
+      customQuality: 'C7+9',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D', '#'),
+      ],
+    },
+    {
+      customQuality: 'C7+5+9',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G', '#'),
+        makeNote('B', 'b'),
+        makeNote('D', '#'),
+      ],
+    },
+    {
+      // first, the + is the augmented fifth: an augmented 9th chord, not a #9
+      customQuality: 'C+9',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G', '#'),
+        makeNote('B', 'b'),
+        makeNote('D'),
       ],
     },
     {
