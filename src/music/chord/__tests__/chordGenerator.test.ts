@@ -682,6 +682,7 @@ describe('music/chordGenerator.ts', () => {
       ],
     }, // D,F optional
     {
+      // a b13 is no 13: it implies neither the 9th nor the 11th
       customQuality: 'C7#9b13',
       expected: [
         makeNote('C'),
@@ -689,10 +690,30 @@ describe('music/chordGenerator.ts', () => {
         makeNote('G'),
         makeNote('B', 'b'),
         makeNote('D', '#'),
-        makeNote('F'),
         makeNote('A', 'b'),
       ],
-    }, // G F optional
+    },
+    {
+      customQuality: 'C7b13',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('A', 'b'),
+      ],
+    },
+    {
+      customQuality: 'C9b13',
+      expected: [
+        makeNote('C'),
+        makeNote('E'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('A', 'b'),
+      ],
+    },
     {
       customQuality: 'C11b13',
       expected: [

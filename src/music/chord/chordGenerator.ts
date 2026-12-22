@@ -82,7 +82,8 @@ const QUALITY_RULES: QualityRule[] = [
   // Extension cascades: imply b7 + all lower extensions
   {
     tokens: ['13'],
-    notIfIncludes: ['add13'],
+    // a b13 or add13 implies nothing: C7b13 is C E G Bb Ab
+    notIfIncludes: ['add13', 'b13'],
     sets: { seventh: 'b', ninth: '', eleventh: '', thirteenth: '' },
   },
   // unlike 11, a #11 implies no 7th nor 9th: 7#11 and maj7#11 have no 9th, 9#11 names it
