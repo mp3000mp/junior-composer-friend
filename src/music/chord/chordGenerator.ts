@@ -92,6 +92,8 @@ const QUALITY_RULES: QualityRule[] = [
     sets: { seventh: 'b', ninth: '', eleventh: '' },
   },
   { tokens: ['9'], notIfIncludes: ['add9', '6/9', 'b9', '#9'], sets: { seventh: 'b', ninth: '' } },
+  // the 2 of a sus2 is the 9th the cascades imply: C9sus2 is C D G Bb, not D twice
+  { tokens: ['sus2'], sets: { ninth: null } },
 
   // Explicit extensions (override cascades above)
   { tokens: ['b9'], sets: { ninth: 'b' } },

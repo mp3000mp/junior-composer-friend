@@ -299,6 +299,33 @@ describe('music/chordGenerator.ts', () => {
       expected: [makeNote('C'), makeNote('D'), makeNote('G'), makeNote('B', 'b')],
     },
     {
+      // the 2 is the 9th of the cascade: no D an octave higher
+      customQuality: 'C9sus2',
+      expected: [makeNote('C'), makeNote('D'), makeNote('G'), makeNote('B', 'b')],
+    },
+    {
+      customQuality: 'C13sus2',
+      expected: [
+        makeNote('C'),
+        makeNote('D'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('F'),
+        makeNote('A'),
+      ],
+    },
+    {
+      // a written 9th stays
+      customQuality: 'C7sus2b9',
+      expected: [
+        makeNote('C'),
+        makeNote('D'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D', 'b'),
+      ],
+    },
+    {
       customQuality: 'C7sus4',
       expected: [makeNote('C'), makeNote('F'), makeNote('G'), makeNote('B', 'b')],
     },
