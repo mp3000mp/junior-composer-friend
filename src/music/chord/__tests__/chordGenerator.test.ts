@@ -579,17 +579,96 @@ describe('music/chordGenerator.ts', () => {
         makeNote('A'),
       ],
     }, // G optional,
+    // a sus chord takes the 4th, not the 11th the 11 and 13 cascades imply (no F twice)
     {
       customQuality: 'C13sus',
       expected: [
         makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('A'),
+      ],
+    },
+    {
+      customQuality: 'C13sus4',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('A'),
+      ],
+    },
+    {
+      customQuality: 'C13(sus4)',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('A'),
+      ],
+    },
+    {
+      customQuality: 'C13 sus4',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('A'),
+      ],
+    },
+    {
+      customQuality: 'C11sus',
+      expected: [makeNote('C'), makeNote('F'), makeNote('G'), makeNote('B', 'b'), makeNote('D')],
+    },
+    {
+      customQuality: 'C11sus4',
+      expected: [makeNote('C'), makeNote('F'), makeNote('G'), makeNote('B', 'b'), makeNote('D')],
+    },
+    {
+      customQuality: 'Cmaj13sus4',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B'),
+        makeNote('D'),
+        makeNote('A'),
+      ],
+    },
+    {
+      // a written add11 stays, even if it doubles the 4th
+      customQuality: 'C13sus4add11',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
         makeNote('G'),
         makeNote('B', 'b'),
         makeNote('D'),
         makeNote('F'),
         makeNote('A'),
       ],
-    }, // G,D,F optional
+    },
+    {
+      // a written #11 stays
+      customQuality: 'C13sus4#11',
+      expected: [
+        makeNote('C'),
+        makeNote('F'),
+        makeNote('G'),
+        makeNote('B', 'b'),
+        makeNote('D'),
+        makeNote('F', '#'),
+        makeNote('A'),
+      ],
+    },
     {
       customQuality: 'C13b5',
       expected: [

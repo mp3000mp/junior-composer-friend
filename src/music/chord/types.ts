@@ -207,6 +207,17 @@ export enum ChordQualityEnum {
   MajorEleventh = 'majorEleventh',
   MajorThirteenth = 'majorThirteenth',
   MinorSixthNinth = 'minorSixthNinth',
+  DominantThirteenthFlatNinth = 'dominantThirteenthFlatNinth',
+  DominantThirteenthSharpEleventh = 'dominantThirteenthSharpEleventh',
+  ThirteenthSuspendedFourth = 'thirteenthSuspendedFourth',
+  MinorNinthFlatFifth = 'minorNinthFlatFifth',
+  MinorMajorNinth = 'minorMajorNinth',
+  DominantSeventhSharpFifthSharpNinth = 'dominantSeventhSharpFifthSharpNinth',
+  DominantSeventhSharpFifthFlatNinth = 'dominantSeventhSharpFifthFlatNinth',
+  SeventhSuspendedFourthFlatNinth = 'seventhSuspendedFourthFlatNinth',
+  MajorNinthSharpEleventh = 'majorNinthSharpEleventh',
+  MajorSeventhSuspendedSecond = 'majorSeventhSuspendedSecond',
+  MajorSeventhSuspendedFourth = 'majorSeventhSuspendedFourth',
 }
 
 export const ChordQualityLabels: Record<ChordQualityEnum, string> = {
@@ -251,6 +262,17 @@ export const ChordQualityLabels: Record<ChordQualityEnum, string> = {
   [ChordQualityEnum.MajorEleventh]: 'maj11',
   [ChordQualityEnum.MajorThirteenth]: 'maj13',
   [ChordQualityEnum.MinorSixthNinth]: 'm6/9',
+  [ChordQualityEnum.DominantThirteenthFlatNinth]: '13b9',
+  [ChordQualityEnum.DominantThirteenthSharpEleventh]: '13#11',
+  [ChordQualityEnum.ThirteenthSuspendedFourth]: '13sus4',
+  [ChordQualityEnum.MinorNinthFlatFifth]: 'm9b5',
+  [ChordQualityEnum.MinorMajorNinth]: 'm(maj9)',
+  [ChordQualityEnum.DominantSeventhSharpFifthSharpNinth]: '7#5#9',
+  [ChordQualityEnum.DominantSeventhSharpFifthFlatNinth]: '7#5b9',
+  [ChordQualityEnum.SeventhSuspendedFourthFlatNinth]: '7sus4b9',
+  [ChordQualityEnum.MajorNinthSharpEleventh]: 'maj9#11',
+  [ChordQualityEnum.MajorSeventhSuspendedSecond]: 'maj7sus2',
+  [ChordQualityEnum.MajorSeventhSuspendedFourth]: 'maj7sus4',
 }
 
 export const CHORD_QUALITIES: Record<ChordQualityEnum, Interval[]> = {
@@ -492,6 +514,87 @@ export const CHORD_QUALITIES: Record<ChordQualityEnum, Interval[]> = {
     Interval.MajorSixth,
     Interval.MajorNinth,
   ],
+  [ChordQualityEnum.DominantThirteenthFlatNinth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.MinorNinth,
+    Interval.Eleventh,
+    Interval.MajorThirteenth,
+  ],
+  [ChordQualityEnum.DominantThirteenthSharpEleventh]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.MajorNinth,
+    Interval.AugmentedEleventh,
+    Interval.MajorThirteenth,
+  ],
+  [ChordQualityEnum.ThirteenthSuspendedFourth]: [
+    Interval.Tonic,
+    Interval.Fourth,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.MajorNinth,
+    Interval.MajorThirteenth,
+  ],
+  [ChordQualityEnum.MinorNinthFlatFifth]: [
+    Interval.Tonic,
+    Interval.MinorThird,
+    Interval.DiminishedFifth,
+    Interval.MinorSeventh,
+    Interval.MajorNinth,
+  ],
+  [ChordQualityEnum.MinorMajorNinth]: [
+    Interval.Tonic,
+    Interval.MinorThird,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+    Interval.MajorNinth,
+  ],
+  [ChordQualityEnum.DominantSeventhSharpFifthSharpNinth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.AugmentedFifth,
+    Interval.MinorSeventh,
+    Interval.AugmentedNinth,
+  ],
+  [ChordQualityEnum.DominantSeventhSharpFifthFlatNinth]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.AugmentedFifth,
+    Interval.MinorSeventh,
+    Interval.MinorNinth,
+  ],
+  [ChordQualityEnum.SeventhSuspendedFourthFlatNinth]: [
+    Interval.Tonic,
+    Interval.Fourth,
+    Interval.Fifth,
+    Interval.MinorSeventh,
+    Interval.MinorNinth,
+  ],
+  [ChordQualityEnum.MajorNinthSharpEleventh]: [
+    Interval.Tonic,
+    Interval.MajorThird,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+    Interval.MajorNinth,
+    Interval.AugmentedEleventh,
+  ],
+  [ChordQualityEnum.MajorSeventhSuspendedSecond]: [
+    Interval.Tonic,
+    Interval.MajorSecond,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+  ],
+  [ChordQualityEnum.MajorSeventhSuspendedFourth]: [
+    Interval.Tonic,
+    Interval.Fourth,
+    Interval.Fifth,
+    Interval.MajorSeventh,
+  ],
 }
 
 // which degree of the chord an interval is, whatever its alteration
@@ -509,8 +612,8 @@ export const isThirteenth = (interval: Interval) =>
 /**
  * Intervals a voicing may leave out and still be named by this quality: the perfect fifth in
  * chords with a 7th (not in triads, 6, add9…: C E A must read Am/C, not "C6 no 5th"), the 9th
- * when an 11th or 13th is there, unless the label names it (9#11), and the 11th in 13th chords.
- * Never the third nor an altered fifth: they define the quality.
+ * when an 11th or 13th is there, unless the label names it (9#11), and the natural 11th in 13th
+ * chords. Never the third nor an altered fifth or 11th: they define the quality (13#11).
  */
 export function getOptionalIntervals(quality: ChordQualityEnum): Interval[] {
   const intervals = CHORD_QUALITIES[quality]
@@ -522,7 +625,7 @@ export function getOptionalIntervals(quality: ChordQualityEnum): Interval[] {
     (interval) =>
       (hasSeventh && interval === Interval.Fifth) ||
       (isNinth(interval) && (hasEleventh || hasThirteenth) && !namesNinth) ||
-      (isEleventh(interval) && hasThirteenth),
+      (interval === Interval.Eleventh && hasThirteenth),
   )
 }
 
@@ -563,6 +666,13 @@ export const QUALITY_FREQUENCY_TIER: Record<ChordQualityEnum, number> = {
   [ChordQualityEnum.DominantSeventhSharpNinth]: 3,
   [ChordQualityEnum.MinorSeventhFlatNinth]: 3,
   [ChordQualityEnum.NinthSuspendedFourth]: 3,
+  [ChordQualityEnum.MinorNinthFlatFifth]: 3,
+  [ChordQualityEnum.MinorMajorNinth]: 3,
+  [ChordQualityEnum.DominantSeventhSharpFifthSharpNinth]: 3,
+  [ChordQualityEnum.DominantSeventhSharpFifthFlatNinth]: 3,
+  [ChordQualityEnum.SeventhSuspendedFourthFlatNinth]: 3,
+  [ChordQualityEnum.MajorSeventhSuspendedSecond]: 3,
+  [ChordQualityEnum.MajorSeventhSuspendedFourth]: 3,
   [ChordQualityEnum.DominantEleventh]: 4,
   [ChordQualityEnum.MinorEleventh]: 4,
   [ChordQualityEnum.MajorEleventh]: 4,
@@ -571,6 +681,10 @@ export const QUALITY_FREQUENCY_TIER: Record<ChordQualityEnum, number> = {
   [ChordQualityEnum.DominantThirteenth]: 4,
   [ChordQualityEnum.MinorThirteenth]: 4,
   [ChordQualityEnum.MajorThirteenth]: 4,
+  [ChordQualityEnum.DominantThirteenthFlatNinth]: 4,
+  [ChordQualityEnum.DominantThirteenthSharpEleventh]: 4,
+  [ChordQualityEnum.ThirteenthSuspendedFourth]: 4,
+  [ChordQualityEnum.MajorNinthSharpEleventh]: 4,
   // never suggested: the analysis needs 3 notes
   [ChordQualityEnum.Power]: 5,
 }

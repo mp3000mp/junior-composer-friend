@@ -4,6 +4,7 @@ import {
   applyEdit,
   type ChordMatch,
   getEligibleChordQualities,
+  MAX_CANDIDATES,
   spellKeys,
   spellRoot,
 } from '@/music/chord/chordAnalyzer'
@@ -278,6 +279,24 @@ describe('analyzeChord', () => {
     })
   })
 
+  test('finds 7sus4b9, 13#11 and maj7sus2 (no 5th) from their keys', () => {
+    expect(analyzeChord(keys('C4 F4 G4 Bb4 Db5'), pc('C'))).toMatchObject({
+      status: 'found',
+      match: { quality: ChordQualityEnum.SeventhSuspendedFourthFlatNinth, omitted: [] },
+    })
+    expect(analyzeChord(keys('C4 E4 Bb4 D5 F#5 A5'), pc('C'))).toMatchObject({
+      status: 'found',
+      match: { quality: ChordQualityEnum.DominantThirteenthSharpEleventh },
+    })
+    // a maj7sus2 leaves out its 5th like any 7th chord
+    const thin = analyzeChord(keys('C4 D4 B4'), pc('C'))
+    expect(thin).toMatchObject({
+      status: 'found',
+      match: { quality: ChordQualityEnum.MajorSeventhSuspendedSecond },
+    })
+    if (thin.status === 'found') expect(omittedSteps(thin.match)).toEqual([4])
+  })
+
   test('C E Gb Bb is C7b5', () => {
     expect(analyzeChord(keys('C4 E4 F#4 Bb4'), pc('C'))).toMatchObject({
       status: 'found',
@@ -357,6 +376,14 @@ describe('analyzeChord', () => {
       return [list.indexOf(first), list.indexOf(second)]
     }
 
+    test('shows the best 5 only: C E F# G Bb has 6 chords one edit away', () => {
+      const list = qualitiesOf('C4 E4 F#4 G4 Bb4', 'C')
+      expect(list).toHaveLength(MAX_CANDIDATES)
+      // remove F# gives C7, remove G gives C7b5: removals come last, and C7 is plainer
+      expect(list).toContain(ChordQualityEnum.DominantSeventh)
+      expect(list).not.toContain(ChordQualityEnum.DominantSeventhFlatFifth)
+    })
+
     test('edit type: a move before an addition, even with more alterations', () => {
       // move F to Gb gives Cdim (altered 5th); add G gives Cmadd11
       const [move, addition] = positions(
@@ -428,11 +455,11 @@ describe('analyzeChord', () => {
     })
 
     test('the commoner quality first when all else ties', () => {
-      // move B to Bb gives C7sus2; move D to Eb gives Cm(maj7), rarer though first in the enum
+      // move F to E gives C6/9; move A to Bb gives C9sus4, rarer though first in the enum
       const [common, rarer] = positions(
-        'C4 D4 B4',
-        ChordQualityEnum.SeventhSuspendedSecond,
-        ChordQualityEnum.MinorMajorSeventh,
+        'C4 D4 F4 G4 A4',
+        ChordQualityEnum.MajorSixthNinth,
+        ChordQualityEnum.NinthSuspendedFourth,
       )
       expect(common).toBe(0)
       expect(rarer).toBeGreaterThan(common)

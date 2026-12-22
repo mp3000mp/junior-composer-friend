@@ -94,6 +94,8 @@ const QUALITY_RULES: QualityRule[] = [
   { tokens: ['9'], notIfIncludes: ['add9', '6/9', 'b9', '#9'], sets: { seventh: 'b', ninth: '' } },
   // the 2 of a sus2 is the 9th the cascades imply: C9sus2 is C D G Bb, not D twice
   { tokens: ['sus2'], sets: { ninth: null } },
+  // likewise the 4 of a sus is their 11th: C13sus is C F G Bb D A; a written #11 or add11 stays
+  { tokens: ['sus'], notIfIncludes: ['sus2'], sets: { eleventh: null } },
 
   // Explicit extensions (override cascades above)
   { tokens: ['b9'], sets: { ninth: 'b' } },
@@ -122,7 +124,7 @@ const QUALITY_RULES: QualityRule[] = [
 
   // Fourth
   { tokens: ['4', 'add4'], sets: { fourth: '' } },
-  { tokens: ['sus4', 'sus'], notIfIncludes: ['sus2', '13sus'], sets: { fourth: '' } },
+  { tokens: ['sus4', 'sus'], notIfIncludes: ['sus2'], sets: { fourth: '' } },
 
   // Fifth: diminished
   { tokens: ['°', 'o', 'ø', 'Ø'], firstCharOnly: true, sets: { fifth: 'b' } },

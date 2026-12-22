@@ -59,6 +59,22 @@ describe('chord vocabulary: names', () => {
     ['C7-5', ChordQualityEnum.DominantSeventhFlatFifth],
     ['C-7b9', ChordQualityEnum.MinorSeventhFlatNinth],
     ['CM7+11', ChordQualityEnum.MajorSeventhSharpEleventh],
+    ['C7(#5#9)', ChordQualityEnum.DominantSeventhSharpFifthSharpNinth],
+    ['C7+5+9', ChordQualityEnum.DominantSeventhSharpFifthSharpNinth],
+    ['C7#5(b9)', ChordQualityEnum.DominantSeventhSharpFifthFlatNinth],
+    ['C-(maj9)', ChordQualityEnum.MinorMajorNinth],
+    ['CmΔ9', ChordQualityEnum.MinorMajorNinth],
+    ['Cø9', ChordQualityEnum.MinorNinthFlatFifth],
+    ['Cm9(b5)', ChordQualityEnum.MinorNinthFlatFifth],
+    ['CΔ9#11', ChordQualityEnum.MajorNinthSharpEleventh],
+    ['Cmaj9(#11)', ChordQualityEnum.MajorNinthSharpEleventh],
+    ['C13(#11)', ChordQualityEnum.DominantThirteenthSharpEleventh],
+    ['C13(b9)', ChordQualityEnum.DominantThirteenthFlatNinth],
+    ['C13sus', ChordQualityEnum.ThirteenthSuspendedFourth],
+    ['C11sus4', ChordQualityEnum.NinthSuspendedFourth],
+    ['CΔ7sus4', ChordQualityEnum.MajorSeventhSuspendedFourth],
+    ['CM7sus2', ChordQualityEnum.MajorSeventhSuspendedSecond],
+    ['C7sus4(b9)', ChordQualityEnum.SeventhSuspendedFourthFlatNinth],
   ])('"%s" is fully recognized and named %s', (input, quality) => {
     const { chord, inputSegments } = parseCustomQuality(input)
     expect(inputSegments.filter((s) => s.ignored)).toEqual([])
@@ -85,6 +101,11 @@ describe('getOptionalIntervals', () => {
     [ChordQualityEnum.DominantEleventh, [Interval.Fifth, Interval.MajorNinth]],
     [ChordQualityEnum.AugmentedEleventh, [Interval.Fifth]],
     [ChordQualityEnum.DominantThirteenth, [Interval.Fifth, Interval.MajorNinth, Interval.Eleventh]],
+    // a #11 defines the chord, like an altered 5th: only a natural 11th may go
+    [ChordQualityEnum.DominantThirteenthSharpEleventh, [Interval.Fifth, Interval.MajorNinth]],
+    [ChordQualityEnum.DominantThirteenthFlatNinth, [Interval.Fifth, Interval.Eleventh]],
+    [ChordQualityEnum.ThirteenthSuspendedFourth, [Interval.Fifth, Interval.MajorNinth]],
+    [ChordQualityEnum.MajorSeventhSuspendedFourth, [Interval.Fifth]],
   ])('%s may leave out %j', (quality, expected) => {
     expect(getOptionalIntervals(quality)).toEqual(expected)
   })

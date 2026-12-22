@@ -36,6 +36,9 @@ describe('ScaleDegreeForm.vue', () => {
     ['phrygian', 'ninth', 'Em7b9'],
     ['ionian', 'thirteenth', 'Emaj13'],
     ['dorian', 'sixthNinth', 'Em6/9'],
+    ['lydian', 'eleventh', 'Emaj9#11'],
+    ['lydianB7', 'thirteenth', 'E13#11'],
+    ['melodicMinor', 'ninth', 'Em(maj9)'],
   ])('names %s %s on degree I as %s', async (scale, structure, expected) => {
     const wrapper = mount(Component, { global: { stubs } })
     const [scaleSelect, structureSelect] = wrapper.findAll('select')

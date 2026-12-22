@@ -4,6 +4,7 @@ Facts, pitfalls and non-obvious context, kept by Claude for future tasks, readab
 
 ## Pages
 
+- [chords.md](chords.md): chord analyzer and vocabulary pitfalls; read before touching a chord quality, the notation parser or the chord analyzer
 - [general.md](general.md): pitfalls and context with no topic page yet; read at the start of every task
 
 ## Rules

@@ -4,6 +4,7 @@ Decisions made with the user: what, *why*, and what was rejected (lightweight AD
 
 ## Pages
 
+- [chords.md](chords.md): chord vocabulary, naming and the "By notes" / "By scale degree" tabs; read before touching a chord quality, the notation parser or the chord analyzer
 - [general.md](general.md): decisions with no topic page yet; read before changing a behaviour or a structure
 
 ## Rules
