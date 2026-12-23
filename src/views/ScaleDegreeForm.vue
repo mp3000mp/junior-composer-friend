@@ -1,23 +1,31 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { type Note } from '@/music/types'
-import { ChordStructureEnum } from '@/music/chord/types'
+import { ChordStructureEnum, OrderedNote } from '@/music/chord/types'
 import { chordName as formatChordName } from '@/music/chord/chordName'
 import { ScaleEnum, type NaturalDegree, SCALE_INTERVALS } from '@/music/scale/types'
 import PianoLayout from '@/components/piano/PianoLayout.vue'
 import NoteSelector from '@/components/form/NoteSelector.vue'
 import ScaleSelector from '@/components/form/ScaleSelector.vue'
 import { generateScaleFromIntervals } from '@/music/scale/scaleGenerator'
-import { generateChordFromScaleDegree } from '@/music/chord/chordGenerator'
+import {
+  generateChordFromScaleDegree,
+  getInversionBasses,
+  invertChord,
+} from '@/music/chord/chordGenerator'
 import { getEligibleChordQualities } from '@/music/chord/chordAnalyzer'
-import { noteToString } from '@/music/utils'
+import { chordToMidi, noteToString } from '@/music/utils'
 import ChordStructureSelector from '@/components/form/ChordStructureSelector.vue'
 import DegreeSelector from '@/components/form/DegreeSelector.vue'
+import InversionSelector from '@/components/form/InversionSelector.vue'
 
 const scaleRoot = ref<Note>({ letter: 'E', alteration: '' })
 const scale = ref<ScaleEnum>(ScaleEnum.Mixolydian)
 const degree = ref<NaturalDegree>('I')
 const chordStructure = ref<ChordStructureEnum>(ChordStructureEnum.Tetrad)
+// the member picked for the bass, kept when a chord without it is shown (Tetrad /7th → Triad →
+// Tetrad gives /7th again): `bass` below is the one played
+const pickedBass = ref<OrderedNote | null>(null)
 
 const scaleNotes = computed(() =>
   generateScaleFromIntervals(scaleRoot.value, SCALE_INTERVALS[scale.value]),
@@ -25,12 +33,22 @@ const scaleNotes = computed(() =>
 const chord = computed(() =>
   generateChordFromScaleDegree(scaleRoot.value, scale.value, degree.value, chordStructure.value),
 )
+const inversionBasses = computed(() => getInversionBasses(chord.value, chordStructure.value))
+const bass = computed(() =>
+  inversionBasses.value.some(({ member }) => member === pickedBass.value) ? pickedBass.value : null,
+)
+const invertedChord = computed(() => invertChord(chord.value, chordStructure.value, bass.value))
+// where the root sounds in root position: an inversion is placed around it
+const rootMidi = computed(() => chordToMidi(chord.value)[0])
+// named on the root-position chord, then over its bass
 const chordName = computed(() => {
   if (chord.value.length === 0) return null
   const root = noteToString(chord.value[0])
   const qualities = getEligibleChordQualities(chord.value)
   // a bare root would read as a major triad: "?" says the chord has no name here
-  return qualities.length > 0 ? formatChordName(chord.value[0], qualities[0]) : `${root}?`
+  return qualities.length > 0
+    ? formatChordName(chord.value[0], qualities[0], invertedChord.value[0])
+    : `${root}?`
 })
 </script>
 
@@ -75,6 +93,19 @@ const chordName = computed(() => {
           <chord-structure-selector v-model="chordStructure" />
         </div>
       </div>
+      <div
+        v-if="inversionBasses.length > 0"
+        class="col-12 col-sm-6 col-xl-auto d-flex flex-column align-items-center"
+      >
+        <div class="text-secondary mb-2">Inversion</div>
+        <div class="flex-grow-1 d-flex align-items-center">
+          <inversion-selector
+            :basses="inversionBasses"
+            :model-value="bass"
+            @update:model-value="pickedBass = $event"
+          />
+        </div>
+      </div>
     </div>
     <div v-if="chordName" class="row mt-3 justify-content-center">
       <div class="col-auto text-center">
@@ -83,7 +114,7 @@ const chordName = computed(() => {
     </div>
     <div class="row mt-2">
       <div class="col-12">
-        <piano-layout :chord="chord" :scale="scaleNotes" />
+        <piano-layout :chord="invertedChord" :root-midi="rootMidi" :scale="scaleNotes" />
       </div>
     </div>
   </div>

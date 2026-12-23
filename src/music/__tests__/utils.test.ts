@@ -79,6 +79,19 @@ describe('music/utils.ts', () => {
     })
   })
 
+  // an inversion gives where its root is played: the bass sits just under it
+  test.each([
+    ['E7/G# under E4', ['G#', 'B', 'D', 'E'], 64, [56, 59, 62, 64]],
+    ['E7/D under E4', ['D', 'E', 'G#', 'B'], 64, [62, 64, 68, 71]],
+    ['E7/D under E3', ['D', 'E', 'G#', 'B'], 52, [50, 52, 56, 59]],
+    ['Db7/Cb under Db4', ['Cb', 'Db', 'F', 'Ab'], 61, [59, 61, 65, 68]],
+    ['E7/B an octave up, B2 is off the keyboard', ['B', 'D', 'E', 'G#'], 52, [59, 62, 64, 68]],
+    ['root position, unchanged', ['E', 'G#', 'B', 'D'], 64, [64, 68, 71, 74]],
+  ])('chordToMidi places %s', (_, notes, rootMidi, expected) => {
+    const toNote = (n: string) => makeNote(n[0] as Note['letter'], n.slice(1) as Note['alteration'])
+    expect(chordToMidi(notes.map(toNote), rootMidi)).toEqual(expected)
+  })
+
   test('midiToPitchClass folds a key into [0, 11]', () => {
     expect([48, 60, 61, 83].map(midiToPitchClass)).toEqual([0, 0, 1, 11])
   })

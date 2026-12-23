@@ -70,6 +70,11 @@ describe('player.ts', () => {
     expect(mockStart).toHaveBeenNthCalledWith(3, expect.objectContaining({ note: 75 })) // D#5
   })
 
+  test('should play an inversion from its root', () => {
+    player.playChord([makeNote('G', '#'), makeNote('B'), makeNote('E')], 0, 64)
+    expect(mockStart.mock.calls.map(([call]) => call.note)).toEqual([56, 59, 64]) // G#3 B3 E4
+  })
+
   test('should play keys as given, arpeggiated with a delay', () => {
     player.playMidis([52, 55, 60], 400)
     expect(mockStart.mock.calls.map(([call]) => [call.note, call.time])).toEqual([

@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import {
   generateChordFromScaleDegree,
+  getInversionBasses,
   getScaleInterval,
+  invertChord,
   parseCustomQuality,
 } from '../chordGenerator'
-import { type Chord, ChordStructureEnum } from '@/music/chord/types'
+import { type Chord, ChordStructureEnum, OrderedNote } from '@/music/chord/types'
 import { type NaturalDegree, ScaleEnum, type ScaleIntervals } from '@/music/scale/types'
 import { type Note } from '@/music/types'
 import { makeNote } from '../../../test-utils'
@@ -743,6 +745,52 @@ describe('music/chordGenerator.ts', () => {
     test(`parseCustomQuality with ${customQuality}`, () => {
       const result = parseCustomQuality(customQuality).chord
       expect(result).toEqual(expected)
+    })
+  })
+
+  describe('inversions', () => {
+    const { Third, Fourth, Fifth, Sixth, Seventh, Ninth } = OrderedNote
+    const chordOf = (scaleRoot: Note, scale: ScaleEnum, structure: ChordStructureEnum) =>
+      generateChordFromScaleDegree(scaleRoot, scale, 'I', structure)
+    const names = (chord: Chord) => chord.map(noteToString).join(' ')
+    test.each([
+      [ChordStructureEnum.Power, []],
+      [ChordStructureEnum.Triad, [Third, Fifth]],
+      [ChordStructureEnum.Tetrad, [Third, Fifth, Seventh]],
+      [ChordStructureEnum.Thirteenth, [Third, Fifth, Seventh]],
+      // never the 6th, the 9th nor the 2nd or 4th of a sus chord
+      [ChordStructureEnum.Sixth, [Third, Fifth]],
+      [ChordStructureEnum.AddedNinth, [Third, Fifth]],
+      [ChordStructureEnum.SuspendedFourth, [Fifth]],
+      [ChordStructureEnum.SeventhSuspendedSecond, [Fifth, Seventh]],
+    ])('%s can have in the bass %j', (structure, expected) => {
+      const chord = chordOf(makeNote('C'), ScaleEnum.Ionian, structure)
+      expect(getInversionBasses(chord, structure).map(({ member }) => member)).toEqual(expected)
+    })
+
+    test('gives the note of each bass', () => {
+      const chord = chordOf(makeNote('E'), ScaleEnum.Mixolydian, ChordStructureEnum.Tetrad)
+      const basses = getInversionBasses(chord, ChordStructureEnum.Tetrad)
+      expect(basses.map(({ note }) => noteToString(note))).toEqual(['G#', 'B', 'D'])
+    })
+
+    test.each([
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Tetrad, Third, 'G# B D E'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Tetrad, Seventh, 'D E G# B'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Triad, Fifth, 'B E G#'],
+      // the 9th, 11th and 13th stay above the root, in close position
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Ninth, Third, 'G# B D E F#'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Thirteenth, Fifth, 'B D E F# G# A C#'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Tetrad, null, 'E G# B D'],
+      // a bass the chord does not have, or one never allowed, leaves it in root position
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Triad, Seventh, 'E G# B'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.AddedNinth, Ninth, 'E G# B F#'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.SuspendedFourth, Fourth, 'E A B'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Sixth, Sixth, 'E G# B C#'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Power, Fifth, 'E B'],
+    ])('E %s %s over %s is %s', (scale, structure, bass, expected) => {
+      const chord = chordOf(makeNote('E'), scale, structure)
+      expect(names(invertChord(chord, structure, bass))).toBe(expected)
     })
   })
 })

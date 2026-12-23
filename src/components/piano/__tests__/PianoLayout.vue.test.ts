@@ -66,6 +66,28 @@ describe('PianoLayout.vue', () => {
     expect(playerMock.playChord).toHaveBeenCalledTimes(2)
   })
 
+  // an inverted chord: F A D, root D, shown and played from the bass F, just under D4
+  test('marks and voices an inverted chord from its rootMidi', async () => {
+    const wrapper = mount(Component, {
+      props: {
+        ...defaultProps,
+        chord: [makeNote('F'), makeNote('A'), makeNote('D')],
+        rootMidi: 62,
+      },
+      global: { stubs },
+    })
+    const played = wrapper.findAll('.key.played')
+    expect(played.map((k) => k.text())).toEqual(['F', 'A', 'D'])
+    expect(played.map((k) => k.classes().includes('chord-root'))).toEqual([false, false, true])
+    const playedMidis = wrapper
+      .findAllComponents(PianoKey)
+      .filter((k) => k.props('isPlayed'))
+      .map((k) => k.props('midi'))
+    expect(playedMidis).toEqual([53, 57, 62])
+    await wrapper.findAll('font-aw-stub')[0].trigger('click')
+    expect(playerMock.playChord!.mock.calls[0][2]).toBe(62)
+  })
+
   const enharmonicChordTestCases: { label: string; chord: PianoLayoutProp['chord'] }[] = [
     { label: 'G# B# D#', chord: [makeNote('G', '#'), makeNote('B', '#'), makeNote('D', '#')] },
     { label: 'Ab Cb Eb', chord: [makeNote('A', 'b'), makeNote('C', 'b'), makeNote('E', 'b')] },

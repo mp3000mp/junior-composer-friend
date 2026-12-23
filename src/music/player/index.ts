@@ -67,8 +67,8 @@ export class Player {
   }
 
   /** Plays the chord as placed by chordToMidi; a delay > 0 arpeggiates it. */
-  public playChord(chord: Chord, delayMs: number = 0) {
-    this.playMidis(chordToMidi(chord), delayMs)
+  public playChord(chord: Chord, delayMs: number = 0, rootMidi?: number) {
+    this.playMidis(chordToMidi(chord, rootMidi), delayMs)
   }
 
   /** Plays the keys in the given order; a delay > 0 arpeggiates them. */

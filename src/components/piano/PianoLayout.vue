@@ -16,7 +16,13 @@ import {
   pianoLoadProgress,
   usePlayer,
 } from '@/composables/usePlayer'
-import { chordToMidi, getPitchClass, indexToNote, noteAreEquals } from '@/music/utils'
+import {
+  chordToMidi,
+  getPitchClass,
+  indexToNote,
+  midiToPitchClass,
+  noteAreEquals,
+} from '@/music/utils'
 
 const player = usePlayer()
 
@@ -32,7 +38,13 @@ export type PianoLayoutProp = {
    */
   selected?: number[]
   labels?: Map<number, Note>
+  /** Selection mode: the root of the chord named from the selected keys. */
   rootPitchClass?: number | null
+  /**
+   * Chord mode: the key of the root of `chord` in root position, when `chord` may be inverted
+   * (its root is not chord[0]). That root is marked, and the bass is placed just under it.
+   */
+  rootMidi?: number
   /** Keys to add / remove, marked while a suggestion is hovered. */
   preview?: PianoPreview | null
 }
@@ -59,7 +71,7 @@ const scalePitchClasses = computed(() => props.scale.map(getPitchClass))
 
 // midi -> spelled chord note, placed exactly where the player will play it
 const chordNotesByMidi = computed(() => {
-  const midis = chordToMidi(props.chord)
+  const midis = chordToMidi(props.chord, props.rootMidi)
   return new Map(midis.map((midi, i) => [midi, props.chord[i]]))
 })
 
@@ -94,7 +106,10 @@ const pianoNotes = computed(() => {
         isFormerRoot: false,
         isHighlighted: scalePitchClasses.value.includes(semitone),
         isPlayed: chordNote !== undefined,
-        isChordRoot: props.chord.length > 0 && noteAreEquals(chromaticNote, props.chord[0]),
+        isChordRoot:
+          props.rootMidi !== undefined
+            ? semitone === midiToPitchClass(props.rootMidi)
+            : props.chord.length > 0 && noteAreEquals(chromaticNote, props.chord[0]),
         isScaleRoot: props.scale.length > 0 && noteAreEquals(chromaticNote, props.scale[0]),
         isBlack: chromaticNote.alteration === '#',
         note: chordNote ?? chromaticNote,
@@ -116,7 +131,7 @@ function play(delayMs: number) {
     )
     return
   }
-  player.playChord(props.chord, delayMs)
+  player.playChord(props.chord, delayMs, props.rootMidi)
 }
 function playPlainChord() {
   play(0)

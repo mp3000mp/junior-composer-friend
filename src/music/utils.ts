@@ -89,6 +89,11 @@ export function noteAreEquals(noteA: Note, noteB: Note): boolean {
   return getPitchClass(noteA) === getPitchClass(noteB)
 }
 
+/** Semitones from the pitch class `from` up to `to`, in [0, 11]. */
+export function semitonesAbove(to: number, from: number): number {
+  return (to - from + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE
+}
+
 /** Pitch class in [0, 11] of a piano key. */
 export function midiToPitchClass(midi: number): number {
   return ((midi % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE
@@ -103,13 +108,21 @@ export function noteToMidi(note: Note, octave: number): number {
  * Places a chord on the keyboard: the root in BASE_OCTAVE, each following note
  * strictly above the previous one. The whole chord is moved one octave down
  * when it would go past the top of the keyboard.
+ * An inverted chord gives `rootMidi`, where its root is played in root position: its bass then
+ * sits just under it (E7/G# starts on G#3, under E4), or an octave up when that would fall off
+ * the bottom of the keyboard.
  * Shared by the player and the piano layout so that what is shown is what is heard.
  */
-export function chordToMidi(chord: Chord): number[] {
+export function chordToMidi(chord: Chord, rootMidi?: number): number[] {
   const midis: number[] = []
   for (const note of chord) {
     if (midis.length === 0) {
-      midis.push(noteToMidi(note, BASE_OCTAVE))
+      if (rootMidi === undefined) {
+        midis.push(noteToMidi(note, BASE_OCTAVE))
+        continue
+      }
+      const bass = rootMidi - semitonesAbove(midiToPitchClass(rootMidi), getPitchClass(note))
+      midis.push(bass < KEYBOARD_MIDI_MIN ? bass + SEMITONES_PER_OCTAVE : bass)
       continue
     }
     const previous = midis[midis.length - 1]

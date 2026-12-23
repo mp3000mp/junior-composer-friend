@@ -16,6 +16,7 @@ import {
   getPitchClass,
   indexToNote,
   midiToPitchClass,
+  semitonesAbove,
   transposeNoteByInterval,
 } from '@/music/utils'
 
@@ -37,7 +38,6 @@ function getSpelledInterval(fromNote: Note, toNote: Note): Interval {
  * too, not only the pitches: B Eb F A is not B7b5 (that would be B D# F A).
  */
 export function getEligibleChordQualities(chord: Chord): ChordQualityEnum[] {
-  // todo: handle inverted chords
   const tonic = chord[0]
   const chordIntervals = chord.map((note) => getSpelledInterval(tonic, note))
 
@@ -82,10 +82,6 @@ export type ChordAnalysis =
 
 const QUALITY_ORDER = Object.values(ChordQualityEnum)
 
-function fromRoot(pitchClass: number, rootPc: number): number {
-  return (pitchClass - rootPc + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE
-}
-
 /** The omitted intervals when the pitch classes are this quality on this root, else null. */
 function matchQuality(
   pitchClasses: Set<number>,
@@ -95,7 +91,7 @@ function matchQuality(
   const intervals = CHORD_QUALITIES[quality]
   const qualityPcs = intervals.map((interval) => interval.semitones % SEMITONES_PER_OCTAVE)
   for (const pitchClass of pitchClasses) {
-    if (!qualityPcs.includes(fromRoot(pitchClass, rootPc))) return null
+    if (!qualityPcs.includes(semitonesAbove(pitchClass, rootPc))) return null
   }
   const optional = getOptionalIntervals(quality)
   const omitted = intervals.filter(
@@ -241,7 +237,7 @@ export function applyEdit(midis: number[], edit: ChordEdit): number[] {
     result = result.filter((midi) => midiToPitchClass(midi) !== remove)
   } else if (add !== null && result.length > 0) {
     const lowest = Math.min(...result)
-    result.push(foldIntoKeyboard(lowest + fromRoot(add, midiToPitchClass(lowest))))
+    result.push(foldIntoKeyboard(lowest + semitonesAbove(add, midiToPitchClass(lowest))))
   }
   return [...new Set(result)].sort((a, b) => a - b)
 }
@@ -282,7 +278,7 @@ export function spellKeys(
   const preferFlats = (side ?? (root.alteration.includes('#') ? '#' : 'b')) === 'b'
   const spelled = new Map<number, Note>()
   for (const midi of midis) {
-    const semitones = fromRoot(midiToPitchClass(midi), rootPc)
+    const semitones = semitonesAbove(midiToPitchClass(midi), rootPc)
     const interval = quality
       ? CHORD_QUALITIES[quality].find((i) => i.semitones % SEMITONES_PER_OCTAVE === semitones)
       : undefined

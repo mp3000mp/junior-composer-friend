@@ -1,5 +1,5 @@
 import { NOTE_LETTERS, type Alteration, type NoteLetter, type Note } from '@/music/types'
-import { transposeNoteByInterval } from '@/music/utils'
+import { getPitchClass, semitonesAbove, transposeNoteByInterval } from '@/music/utils'
 import {
   type ScaleIntervals,
   SCALE_INTERVALS,
@@ -7,7 +7,13 @@ import {
   ORDERED_DEGREES,
   ScaleEnum,
 } from '@/music/scale/types'
-import { type Chord, CHORD_STRUCTURES, ChordStructureEnum, Interval } from '@/music/chord/types'
+import {
+  type Chord,
+  CHORD_STRUCTURES,
+  ChordStructureEnum,
+  Interval,
+  OrderedNote,
+} from '@/music/chord/types'
 
 export function getScaleInterval(
   scaleIntervals: ScaleIntervals,
@@ -53,6 +59,55 @@ export function generateChordFromScaleDegree(
   }
 
   return chord
+}
+
+/**
+ * Chord members an inversion may put in the bass: the 3rd, 5th and 7th only. A 6th, 9th, 11th
+ * or 13th in the bass is heard as another chord (C6/A has the keys of Am7), the 2nd or 4th of a
+ * sus chord too (Csus4/F reads as Fsus2), and a power chord over its 5th is a bare 4th.
+ */
+const INVERSION_BASSES = [OrderedNote.Third, OrderedNote.Fifth, OrderedNote.Seventh]
+const EXTENSIONS = [OrderedNote.Ninth, OrderedNote.Eleventh, OrderedNote.Thirteenth]
+
+/** A member the chord may have in the bass, with its note. */
+export type InversionBass = { member: OrderedNote; note: Note }
+
+/** `chord` is in CHORD_STRUCTURES order for `chordStructure`, as generateChordFromScaleDegree gives it. */
+export function getInversionBasses(
+  chord: Chord,
+  chordStructure: ChordStructureEnum,
+): InversionBass[] {
+  if (chordStructure === ChordStructureEnum.Power) return []
+  return CHORD_STRUCTURES[chordStructure]
+    .map((member, i) => ({ member, note: chord[i] }))
+    .filter(({ member }) => INVERSION_BASSES.includes(member))
+}
+
+/**
+ * The chord with `bass` as its lowest note: the chord tones from the bass up to the 7th or 6th,
+ * then the root, then the other notes in close position above the root, so that the 9th, 11th
+ * and 13th still sound above it (C9/E is E G Bb C D, not E G Bb D C) and the chord stays within
+ * the keyboard (E13/B is B D E F# G# A C#). Unchanged when `bass` is null or not one of
+ * getInversionBasses.
+ */
+export function invertChord(
+  chord: Chord,
+  chordStructure: ChordStructureEnum,
+  bass: OrderedNote | null,
+): Chord {
+  if (!getInversionBasses(chord, chordStructure).some(({ member }) => member === bass)) {
+    return chord
+  }
+  const members = CHORD_STRUCTURES[chordStructure]
+  const bassIndex = members.indexOf(bass!)
+  const root = chord[0]
+  const below = chord.filter((_, i) => i >= bassIndex && !EXTENSIONS.includes(members[i]))
+  const aboveRoot = (note: Note) => semitonesAbove(getPitchClass(note), getPitchClass(root))
+  const above = chord
+    .slice(1)
+    .filter((note) => !below.includes(note))
+    .sort((a, b) => aboveRoot(a) - aboveRoot(b))
+  return [...below, root, ...above]
 }
 
 type noteQuality = null | '' | 'b' | 'bb' | '#'
