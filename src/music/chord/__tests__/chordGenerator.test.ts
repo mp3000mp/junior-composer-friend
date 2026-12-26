@@ -757,10 +757,11 @@ describe('music/chordGenerator.ts', () => {
       [ChordStructureEnum.Power, []],
       [ChordStructureEnum.Triad, [Third, Fifth]],
       [ChordStructureEnum.Tetrad, [Third, Fifth, Seventh]],
-      [ChordStructureEnum.Thirteenth, [Third, Fifth, Seventh]],
-      // never the 6th, the 9th nor the 2nd or 4th of a sus chord
+      [ChordStructureEnum.Thirteenth, [Third, Fifth, Seventh, Ninth]],
+      // never the 6th, 11th, 13th nor the 2nd or 4th of a sus chord
       [ChordStructureEnum.Sixth, [Third, Fifth]],
-      [ChordStructureEnum.AddedNinth, [Third, Fifth]],
+      [ChordStructureEnum.AddedNinth, [Third, Fifth, Ninth]],
+      [ChordStructureEnum.NinthSuspendedFourth, [Fifth, Seventh, Ninth]],
       [ChordStructureEnum.SuspendedFourth, [Fifth]],
       [ChordStructureEnum.SeventhSuspendedSecond, [Fifth, Seventh]],
     ])('%s can have in the bass %j', (structure, expected) => {
@@ -782,15 +783,100 @@ describe('music/chordGenerator.ts', () => {
       [ScaleEnum.Mixolydian, ChordStructureEnum.Ninth, Third, 'G# B D E F#'],
       [ScaleEnum.Mixolydian, ChordStructureEnum.Thirteenth, Fifth, 'B D E F# G# A C#'],
       [ScaleEnum.Mixolydian, ChordStructureEnum.Tetrad, null, 'E G# B D'],
+      // a 9th in the bass goes right under the root
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Ninth, Ninth, 'F# E G# B D'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.AddedNinth, Ninth, 'F# E G# B'],
+      [ScaleEnum.Mixolydian, ChordStructureEnum.Thirteenth, Ninth, 'F# E G# A B C# D'],
       // a bass the chord does not have, or one never allowed, leaves it in root position
       [ScaleEnum.Mixolydian, ChordStructureEnum.Triad, Seventh, 'E G# B'],
-      [ScaleEnum.Mixolydian, ChordStructureEnum.AddedNinth, Ninth, 'E G# B F#'],
       [ScaleEnum.Mixolydian, ChordStructureEnum.SuspendedFourth, Fourth, 'E A B'],
       [ScaleEnum.Mixolydian, ChordStructureEnum.Sixth, Sixth, 'E G# B C#'],
       [ScaleEnum.Mixolydian, ChordStructureEnum.Power, Fifth, 'E B'],
     ])('E %s %s over %s is %s', (scale, structure, bass, expected) => {
       const chord = chordOf(makeNote('E'), scale, structure)
       expect(names(invertChord(chord, structure, bass))).toBe(expected)
+    })
+  })
+  describe('parseCustomQuality with a bass', () => {
+    const names = (chord: Chord) => chord.map(noteToString).join(' ')
+    const ignored = (input: string) =>
+      parseCustomQuality(input).inputSegments.filter((s) => s.ignored)
+
+    test.each([
+      ['C/E', 'E G C'],
+      ['E7/G#', 'G# B D E'],
+      ['Cm7b5/Gb', 'Gb Bb C Eb'],
+      ['C9/D', 'D C E G Bb'],
+      ['C7b9/Db', 'Db C E G Bb'],
+      ['C9sus4/D', 'D C F G Bb'],
+      ['Csus4/G', 'G C F'],
+      // over its own root: the chord itself
+      ['C/C', 'C E G'],
+      ['C5/C', 'C G'],
+      // the 9 of a 6/9 is not a bass, the note after it is
+      ['C6/9', 'C E G A D'],
+      ['C6/9/E', 'E G A C D'],
+      // a 7th or a major 9th the chord does not write
+      ['Am/G', 'G A C E'],
+      ['D/C', 'C D F# A'],
+      ['D/C#', 'C# D F# A'],
+      ['Csus4/Bb', 'Bb C F G'],
+      ['F/G', 'G F A C'],
+      ['Am7/B', 'B A C E G'],
+      // the added 2nd is that 9th: not played twice
+      ['C2/D', 'D C E G'],
+      // spelled as in the chord, whatever is typed
+      ['E7/Ab', 'G# B D E'],
+      ['C/A#', 'Bb C E G'],
+      ['c/bb', 'Bb C E G'],
+      ['c/b', 'B C E G'],
+      ['A♭/C', 'C Eb Ab'],
+      ['A/C♯', 'C# E A'],
+      ['D#/F##', 'F## A# D#'],
+      ['Cdim7/Bbb', 'Bbb C Eb Gb'],
+      ['C / E', 'E G C'],
+      ['C7 /E', 'E G Bb C'],
+      // only a sus chord refuses a 9th it does not write, not any chord without a 3rd
+      ['C7no3/D', 'D C G Bb'],
+      // Ab and G# are one key: played once, not an octave apart
+      ['D7b5#11/E', 'E D F# Ab C'],
+    ])('%s is %s', (input, expected) => {
+      expect(names(parseCustomQuality(input).chord)).toBe(expected)
+      expect(ignored(input)).toEqual([])
+    })
+
+    test.each([
+      ['C7/F', '/F', 'C E G Bb'],
+      ['C6/A', '/A', 'C E G A'],
+      ['C13/A', '/A', 'C E G Bb D F A'],
+      ['Csus4/F', '/F', 'C F G'],
+      ['Csus2/D', '/D', 'C D G'],
+      ['Csus4/D', '/D', 'C F G'],
+      ['C5/G', '/G', 'C G'],
+      ['C5/Bb', '/Bb', 'C G'],
+      // only a major 9th goes unwritten, and never beside another 7th or 9th
+      ['C/Db', '/Db', 'C E G'],
+      ['C7/B', '/B', 'C E G Bb'],
+      ['C7b9/D', '/D', 'C E G Bb Db'],
+    ])('%s ignores its bass %s', (input, bass, expected) => {
+      expect(names(parseCustomQuality(input).chord)).toBe(expected)
+      expect(ignored(input)).toEqual([{ text: bass, ignored: true, isBass: true }])
+    })
+
+    test('keeps a valid bass in the segments, beside an ignored part', () => {
+      const { chord, inputSegments } = parseCustomQuality('Cxyz/E')
+      expect(names(chord)).toBe('E G C')
+      expect(inputSegments).toEqual([
+        { text: 'C', ignored: false },
+        { text: 'xyz', ignored: true },
+        { text: '/E', ignored: false, isBass: true },
+      ])
+    })
+
+    test('gives the key of the root in root position, bass or not', () => {
+      expect(parseCustomQuality('E7').rootMidi).toBe(64)
+      expect(parseCustomQuality('E7/G#').rootMidi).toBe(64)
+      expect(parseCustomQuality('E13/D').rootMidi).toBe(52) // moved an octave down
     })
   })
 })

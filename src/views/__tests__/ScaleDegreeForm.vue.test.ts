@@ -115,9 +115,9 @@ describe('ScaleDegreeForm.vue', () => {
     test.each([
       ['triad', ['Root', '/G#', '/B']],
       ['tetrad', ['Root', '/G#', '/B', '/D']],
-      ['thirteenth', ['Root', '/G#', '/B', '/D']],
+      ['thirteenth', ['Root', '/G#', '/B', '/D', '/F#']],
       ['sixth', ['Root', '/G#', '/B']],
-      ['addedNinth', ['Root', '/G#', '/B']],
+      ['addedNinth', ['Root', '/G#', '/B', '/F#']],
       ['suspendedFourth', ['Root', '/B']],
     ])('offers for %s: %j', async (structure, expected) => {
       const wrapper = mount(Component, { global: { stubs } })
@@ -129,6 +129,15 @@ describe('ScaleDegreeForm.vue', () => {
       const wrapper = mount(Component, { global: { stubs } })
       await setStructure(wrapper, 'power')
       expect(wrapper.find('[aria-label="Inversion"]').exists()).toBe(false)
+    })
+
+    test('names and places a 9th in the bass', async () => {
+      const wrapper = mount(Component, { global: { stubs } })
+      await setStructure(wrapper, 'ninth')
+      expect(button(wrapper, '/F#').attributes('title')).toBe('9th in the bass')
+      await button(wrapper, '/F#').trigger('click')
+      expect(wrapper.find('.fs-4').text()).toBe('E9/F#')
+      expect(playedMidis(wrapper)).toEqual([54, 64, 68, 71, 74]) // F#3 under E4
     })
 
     test('keeps the root of a 13th chord under its extensions', async () => {

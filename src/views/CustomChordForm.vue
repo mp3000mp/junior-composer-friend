@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import PianoLayout from '@/components/piano/PianoLayout.vue'
-import { parseCustomQuality } from '@/music/chord/chordGenerator'
+import { type InputSegment, parseCustomQuality } from '@/music/chord/chordGenerator'
 
 const customQuality = ref('Dm7')
 const customQualityDebounced = refDebounced(customQuality, 300)
@@ -11,6 +11,13 @@ const chordResult = computed(() => parseCustomQuality(customQualityDebounced.val
 
 const chord = computed(() => chordResult.value.chord)
 const chordError = computed(() => chordResult.value.error)
+
+function ignoredReason({ ignored, isBass }: InputSegment): string | undefined {
+  if (!ignored) return undefined
+  return isBass
+    ? 'Bass ignored: not a 3rd, 5th, 7th or 9th this chord can have in the bass'
+    : 'Unrecognized'
+}
 </script>
 
 <template>
@@ -39,7 +46,7 @@ const chordError = computed(() => chordResult.value.error)
               v-for="(seg, i) in chordResult.inputSegments"
               :key="i"
               :class="{ 'text-warning': seg.ignored, ignored: seg.ignored }"
-              :title="seg.ignored ? 'Unrecognized' : undefined"
+              :title="ignoredReason(seg)"
               >{{ seg.text }}</span
             >
           </span>
@@ -48,7 +55,7 @@ const chordError = computed(() => chordResult.value.error)
     </div>
     <div class="row mt-3">
       <div class="col-12">
-        <piano-layout :chord="chord" :scale="[]" />
+        <piano-layout :chord="chord" :root-midi="chordResult.rootMidi" :scale="[]" />
       </div>
     </div>
   </div>

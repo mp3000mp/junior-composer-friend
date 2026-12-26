@@ -11,6 +11,7 @@ const MEMBER_LABELS: Partial<Record<OrderedNote, string>> = {
   [OrderedNote.Third]: '3rd',
   [OrderedNote.Fifth]: '5th',
   [OrderedNote.Seventh]: '7th',
+  [OrderedNote.Ninth]: '9th',
 }
 </script>
 

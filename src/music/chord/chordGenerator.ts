@@ -1,5 +1,11 @@
 import { NOTE_LETTERS, type Alteration, type NoteLetter, type Note } from '@/music/types'
-import { getPitchClass, semitonesAbove, transposeNoteByInterval } from '@/music/utils'
+import {
+  chordToMidi,
+  getPitchClass,
+  noteAreEquals,
+  semitonesAbove,
+  transposeNoteByInterval,
+} from '@/music/utils'
 import {
   type ScaleIntervals,
   SCALE_INTERVALS,
@@ -62,52 +68,72 @@ export function generateChordFromScaleDegree(
 }
 
 /**
- * Chord members an inversion may put in the bass: the 3rd, 5th and 7th only. A 6th, 9th, 11th
- * or 13th in the bass is heard as another chord (C6/A has the keys of Am7), the 2nd or 4th of a
- * sus chord too (Csus4/F reads as Fsus2), and a power chord over its 5th is a bare 4th.
+ * Chord members an inversion may put in the bass: the 3rd, 5th, 7th and 9th only. A 6th, 11th or
+ * 13th in the bass is heard as another chord (C6/A has the keys of Am7), the 2nd or 4th of a sus
+ * chord too (Csus4/F reads as Fsus2), and a power chord over its 5th is a bare 4th.
  */
-const INVERSION_BASSES = [OrderedNote.Third, OrderedNote.Fifth, OrderedNote.Seventh]
+const INVERSION_BASSES = [
+  OrderedNote.Third,
+  OrderedNote.Fifth,
+  OrderedNote.Seventh,
+  OrderedNote.Ninth,
+]
 const EXTENSIONS = [OrderedNote.Ninth, OrderedNote.Eleventh, OrderedNote.Thirteenth]
 
+type ChordMember = { member: OrderedNote; note: Note }
 /** A member the chord may have in the bass, with its note. */
-export type InversionBass = { member: OrderedNote; note: Note }
+export type InversionBass = ChordMember
 
-/** `chord` is in CHORD_STRUCTURES order for `chordStructure`, as generateChordFromScaleDegree gives it. */
-export function getInversionBasses(
-  chord: Chord,
-  chordStructure: ChordStructureEnum,
-): InversionBass[] {
-  if (chordStructure === ChordStructureEnum.Power) return []
-  return CHORD_STRUCTURES[chordStructure]
-    .map((member, i) => ({ member, note: chord[i] }))
-    .filter(({ member }) => INVERSION_BASSES.includes(member))
+function toMembers(chord: Chord, chordStructure: ChordStructureEnum): ChordMember[] {
+  return CHORD_STRUCTURES[chordStructure].map((member, i) => ({ member, note: chord[i] }))
+}
+
+function getMemberBasses(members: ChordMember[]): InversionBass[] {
+  const isPowerChord = members.every(({ member }) =>
+    [OrderedNote.Tonic, OrderedNote.Fifth].includes(member),
+  )
+  return isPowerChord ? [] : members.filter(({ member }) => INVERSION_BASSES.includes(member))
 }
 
 /**
  * The chord with `bass` as its lowest note: the chord tones from the bass up to the 7th or 6th,
  * then the root, then the other notes in close position above the root, so that the 9th, 11th
  * and 13th still sound above it (C9/E is E G Bb C D, not E G Bb D C) and the chord stays within
- * the keyboard (E13/B is B D E F# G# A C#). Unchanged when `bass` is null or not one of
- * getInversionBasses.
+ * the keyboard (E13/B is B D E F# G# A C#). A 9th in the bass is right under the root (C9/D is
+ * D C E G Bb). `bass` may be a note the chord does not have (D/C is C D F# A). Each key sounds
+ * once: C2/D has one D, and the Ab and G# of D7b5#11 would else land an octave apart.
  */
+function voiceOverBass(members: ChordMember[], bass: InversionBass): Chord {
+  const root = members[0].note
+  const below = members.filter(({ member }) => member > bass.member && !EXTENSIONS.includes(member))
+  const aboveRoot = ({ note }: ChordMember) =>
+    semitonesAbove(getPitchClass(note), getPitchClass(root))
+  const above = members
+    .slice(1)
+    .filter((m) => !below.includes(m))
+    .sort((a, b) => aboveRoot(a) - aboveRoot(b))
+  return [bass, ...below, members[0], ...above]
+    .map(({ note }) => note)
+    .filter((note, i, notes) => notes.findIndex((other) => noteAreEquals(other, note)) === i)
+}
+
+/** `chord` is in CHORD_STRUCTURES order for `chordStructure`, as generateChordFromScaleDegree gives it. */
+export function getInversionBasses(
+  chord: Chord,
+  chordStructure: ChordStructureEnum,
+): InversionBass[] {
+  return getMemberBasses(toMembers(chord, chordStructure))
+}
+
+/** The chord over `bass`; unchanged when `bass` is null or not one of getInversionBasses. */
 export function invertChord(
   chord: Chord,
   chordStructure: ChordStructureEnum,
   bass: OrderedNote | null,
 ): Chord {
-  if (!getInversionBasses(chord, chordStructure).some(({ member }) => member === bass)) {
-    return chord
-  }
-  const members = CHORD_STRUCTURES[chordStructure]
-  const bassIndex = members.indexOf(bass!)
-  const root = chord[0]
-  const below = chord.filter((_, i) => i >= bassIndex && !EXTENSIONS.includes(members[i]))
-  const aboveRoot = (note: Note) => semitonesAbove(getPitchClass(note), getPitchClass(root))
-  const above = chord
-    .slice(1)
-    .filter((note) => !below.includes(note))
-    .sort((a, b) => aboveRoot(a) - aboveRoot(b))
-  return [...below, root, ...above]
+  const members = toMembers(chord, chordStructure)
+  const inversionBass = getMemberBasses(members).find(({ member }) => member === bass)
+  return inversionBass ? voiceOverBass(members, inversionBass) : chord
 }
 
 type noteQuality = null | '' | 'b' | 'bb' | '#'
@@ -246,7 +272,6 @@ function applyRules(rawQualityStr: string): Degrees {
   return degrees
 }
 
-// todo: bass
 export function generateChordIntervalsFromCustomQuality(qualityStr: string): Interval[] {
   const d = applyRules(qualityStr)
   const intervals: Interval[] = [Interval.Tonic]
@@ -295,10 +320,14 @@ function parseRootAndQualityStr(sanitized: string): { root: Note; qualityStr: st
   return { root, qualityStr: rest.join('') }
 }
 
-export type InputSegment = { text: string; ignored: boolean }
+/** `isBass`: the "/F" of a slash chord, ignored when the chord cannot have it in the bass. */
+export type InputSegment = { text: string; ignored: boolean; isBass?: true }
 
 export type ChordParseResult = {
+  /** From its lowest note: the bass of a slash chord, else the root. */
   chord: Chord
+  /** The key of the root in root position, which a slash chord is placed around. */
+  rootMidi?: number
   error: string | null
   inputSegments: InputSegment[]
 }
@@ -345,6 +374,46 @@ function buildInputSegments(root: Note, qualityStr: string): InputSegment[] {
   return segments
 }
 
+/** Splits "7/G#" into its quality and its bass. The 9 of a 6/9 is no note: it stays in the quality. */
+function splitBass(qualityStr: string): { quality: string; bassStr: string; bass: Note | null } {
+  const match = /^(.*?)(\s*\/\s*([A-G])(bb?|##?)?)$/iu.exec(qualityStr)
+  if (match === null) return { quality: qualityStr, bassStr: '', bass: null }
+  const [, quality, bassStr, letter, alteration = ''] = match
+  return {
+    quality,
+    bassStr,
+    bass: {
+      letter: letter.toUpperCase() as NoteLetter,
+      alteration: alteration.toLowerCase() as Alteration,
+    },
+  }
+}
+
+/**
+ * The member of the chord `bass` stands for, spelled as in the chord (E7/Ab gives G#), or null
+ * when it cannot be in the bass. A chord written without them also takes a 7th (Am/G, D/C#) or,
+ * unless it is a sus chord, a major 9th (F/G).
+ */
+function findBass(members: ChordMember[], bass: Note): InversionBass | null {
+  const basses = getMemberBasses(members)
+  if (basses.length === 0) return null
+
+  const has = (member: OrderedNote) => members.some((m) => m.member === member)
+  const isSus = !has(OrderedNote.Third) && (has(OrderedNote.Second) || has(OrderedNote.Fourth))
+  const unwritten: Interval[] = []
+  if (!has(OrderedNote.Seventh)) unwritten.push(Interval.MinorSeventh, Interval.MajorSeventh)
+  if (!has(OrderedNote.Ninth) && !isSus) unwritten.push(Interval.MajorNinth)
+
+  const candidates = [
+    ...basses,
+    ...unwritten.map((interval) => ({
+      member: interval.diatonicSteps as OrderedNote,
+      note: transposeNoteByInterval(members[0].note, interval),
+    })),
+  ]
+  return candidates.find(({ note }) => noteAreEquals(note, bass)) ?? null
+}
+
 export function parseCustomQuality(input: string): ChordParseResult {
   const sanitized = sanitizeCustomQuality(input)
   if (sanitized.length === 0) return { chord: [], error: null, inputSegments: [] }
@@ -358,11 +427,25 @@ export function parseCustomQuality(input: string): ChordParseResult {
     }
   }
 
-  const intervals = generateChordIntervalsFromCustomQuality(parsed.qualityStr)
+  const { quality, bassStr, bass } = splitBass(parsed.qualityStr)
+  const members: ChordMember[] = generateChordIntervalsFromCustomQuality(quality).map(
+    (interval) => ({
+      member: interval.diatonicSteps as OrderedNote,
+      note: transposeNoteByInterval(parsed.root, interval),
+    }),
+  )
+  const rootPosition = members.map(({ note }) => note)
+  const inversionBass = bass && findBass(members, bass)
+  const inputSegments = buildInputSegments(parsed.root, quality)
+  if (bass) {
+    const ignored = inversionBass === null && !noteAreEquals(bass, parsed.root)
+    inputSegments.push({ text: bassStr, ignored, isBass: true })
+  }
 
   return {
-    chord: intervals.map((interval) => transposeNoteByInterval(parsed.root, interval)),
+    chord: inversionBass ? voiceOverBass(members, inversionBass) : rootPosition,
+    rootMidi: chordToMidi(rootPosition)[0],
     error: null,
-    inputSegments: buildInputSegments(parsed.root, parsed.qualityStr),
+    inputSegments,
   }
 }
