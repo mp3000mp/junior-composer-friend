@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, type Ref, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, type Ref, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import PianoKey from '@/components/piano/PianoKey.vue'
 import { type Note, SEMITONES_PER_OCTAVE } from '@/music/types'
@@ -15,6 +15,7 @@ import {
   pianoLoadPercent,
   pianoLoadProgress,
   usePlayer,
+  volumePercent,
 } from '@/composables/usePlayer'
 import {
   chordToMidi,
@@ -157,18 +158,17 @@ function toggleKey(midi: number) {
   )
 }
 
-const volumeRange = 100
 const volumeSliderShown = ref(false)
-const volume = ref(Math.round(player.volume * volumeRange))
+const volumeIcon = computed(() => {
+  if (volumePercent.value === 0) return 'volume-xmark'
+  return volumePercent.value <= 60 ? 'volume-low' : 'volume-high'
+})
 function toggleVolumeSlider() {
   volumeSliderShown.value = !volumeSliderShown.value
 }
 function hideVolumeSlider() {
   volumeSliderShown.value = false
 }
-watch(volume, () => {
-  player.setVolume(volume.value / volumeRange)
-})
 
 function handleKeypress(e: KeyboardEvent) {
   if (e.code === 'Escape') {
@@ -235,11 +235,25 @@ onClickOutside(volumeContainer, () => hideVolumeSlider())
           <font-aw icon="music" />
         </button>
         <span ref="volumeContainer" style="display: inline-block; position: relative">
-          <button class="btn btn-sm btn-outline-secondary" @click="toggleVolumeSlider">
-            <font-aw icon="volume-low" />
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            title="Volume"
+            :aria-expanded="volumeSliderShown"
+            @click="toggleVolumeSlider"
+          >
+            <font-aw :icon="volumeIcon" fixed-width />
           </button>
-          <div id="volume-tooltip" v-if="volumeSliderShown" class="text-center">
-            <input type="range" min="0" max="100" v-model="volume" />
+          <div v-if="volumeSliderShown" class="volume-popover">
+            <input
+              v-model.number="volumePercent"
+              type="range"
+              class="form-range"
+              min="0"
+              max="100"
+              aria-label="Volume"
+              :style="{ '--volume': volumePercent + '%' }"
+            />
+            <span class="volume-value small text-secondary">{{ volumePercent }}%</span>
           </div>
         </span>
       </template>
@@ -381,10 +395,65 @@ $highlightedColor: color.adjust($white, $lightness: -5%, $space: hsl);
   width: 200px;
 }
 
-#volume-tooltip {
+.volume-popover {
   position: absolute;
+  top: calc(100% + 0.5rem);
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.75rem;
+  background-color: $body-bg;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba($black, 0.45);
+
+  .volume-value {
+    width: 2.5rem;
+    text-align: right;
+  }
+
+  // the browsers share no selector for the parts of a slider: one invalid selector drops the rule
+  @mixin track {
+    height: 4px;
+    background: linear-gradient(to right, $primary var(--volume), rgba($white, 0.25) var(--volume));
+  }
+  @mixin thumb {
+    width: 14px;
+    height: 14px;
+    background-color: $white;
+  }
+
+  .form-range {
+    width: 140px;
+
+    &::-webkit-slider-runnable-track {
+      @include track;
+    }
+    &::-moz-range-track {
+      @include track;
+    }
+    &::-webkit-slider-thumb {
+      @include thumb;
+      margin-top: -5px; // centred on the track: (4px - 14px) / 2
+    }
+    &::-moz-range-thumb {
+      @include thumb;
+    }
+    &:hover::-webkit-slider-thumb {
+      background-color: $orange;
+    }
+    &:hover::-moz-range-thumb {
+      background-color: $orange;
+    }
+    &:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px $orange;
+    }
+    &:focus-visible::-moz-range-thumb {
+      box-shadow: 0 0 0 3px $orange;
+    }
+  }
 }
 </style>

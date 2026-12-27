@@ -14,6 +14,7 @@ vi.mock('@/composables/usePlayer', () => ({
   pianoLoadProgress: ref({ loaded: 1, total: 1 }),
   isPianoLoaded: ref(true),
   pianoLoadPercent: ref(100),
+  volumePercent: ref(70),
 }))
 
 const MIDI: Record<string, number> = {

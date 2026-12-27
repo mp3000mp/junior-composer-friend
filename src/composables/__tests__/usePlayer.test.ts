@@ -4,6 +4,7 @@ import {
   pianoLoadPercent,
   pianoLoadProgress,
   usePlayer,
+  volumePercent,
 } from '@/composables/usePlayer'
 import { player } from '@/music/player'
 
@@ -30,6 +31,14 @@ describe('usePlayer.ts', () => {
     player.onLoadProgress!({ loaded: 10, total: 10 })
     expect(pianoLoadPercent.value).toBe(100)
     expect(isPianoLoaded.value).toBe(true)
+  })
+
+  test('should share the volume of the player as a percentage', () => {
+    expect(volumePercent.value).toBe(70)
+    volumePercent.value = 30
+    expect(volumePercent.value).toBe(30)
+    expect(player.volume).toBe(0.3)
+    volumePercent.value = 70
   })
 
   test('should report 0% when there is nothing to load', () => {

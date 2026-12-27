@@ -15,6 +15,7 @@ vi.mock('@/composables/usePlayer', () => ({
   pianoLoadProgress: ref(null),
   isPianoLoaded: ref(false),
   pianoLoadPercent: ref(0),
+  volumePercent: ref(70),
 }))
 
 describe('ScaleDegreeForm.vue', () => {

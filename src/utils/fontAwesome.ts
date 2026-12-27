@@ -9,7 +9,9 @@ import {
   faMusic,
   faPen,
   faPlay,
+  faVolumeHigh,
   faVolumeLow,
+  faVolumeXmark,
 } from '@fortawesome/free-solid-svg-icons'
 
 library.add(
@@ -21,7 +23,9 @@ library.add(
   faMusic,
   faPen,
   faPlay,
+  faVolumeHigh,
   faVolumeLow,
+  faVolumeXmark,
 )
 
 export default FontAwesomeIcon

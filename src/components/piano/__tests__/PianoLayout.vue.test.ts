@@ -10,11 +10,15 @@ import { createPlayerMock, type PlayerMock } from '@/test-utils/player'
 const stubs = ['font-aw']
 
 let playerMock: PlayerMock
+const volumePercent = ref(70)
 vi.mock('@/composables/usePlayer', () => ({
   usePlayer: () => playerMock,
   pianoLoadProgress: ref({ loaded: 1, total: 1 }),
   isPianoLoaded: ref(true),
   pianoLoadPercent: ref(100),
+  get volumePercent() {
+    return volumePercent
+  },
 }))
 
 describe('PianoLayout.vue', () => {
@@ -224,6 +228,63 @@ describe('PianoLayout.vue', () => {
       expect(played.classes()).not.toContain('selected')
       expect(played.attributes('aria-pressed')).toBeUndefined()
       expect(played.attributes('tabindex')).toBeUndefined()
+    })
+  })
+
+  describe('volume', () => {
+    beforeEach(() => {
+      volumePercent.value = 70
+    })
+
+    const mountLayout = () =>
+      mount(Component, { props: { ...defaultProps }, global: { stubs }, attachTo: document.body })
+    const volumeButton = 'button[title="Volume"]'
+
+    test('should show the slider and its value on click, and hide them on a second click', async () => {
+      const wrapper = mountLayout()
+      const button = wrapper.get(volumeButton)
+      expect(wrapper.find('input[type="range"]').exists()).toBe(false)
+      expect(button.attributes('aria-expanded')).toBe('false')
+
+      await button.trigger('click')
+      expect(wrapper.get<HTMLInputElement>('input[type="range"]').element.value).toBe('70')
+      expect(wrapper.get('.volume-popover').text()).toBe('70%')
+      expect(button.attributes('aria-expanded')).toBe('true')
+
+      await button.trigger('click')
+      expect(wrapper.find('.volume-popover').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    test('should hide the slider on Escape', async () => {
+      const wrapper = mountLayout()
+      await wrapper.get(volumeButton).trigger('click')
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.volume-popover').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    test('should set the volume as a number', async () => {
+      const wrapper = mountLayout()
+      await wrapper.get(volumeButton).trigger('click')
+      await wrapper.get('input[type="range"]').setValue('30')
+      expect(volumePercent.value).toBe(30)
+      expect(wrapper.get('.volume-popover').text()).toBe('30%')
+      wrapper.unmount()
+    })
+
+    test.each([
+      [0, 'volume-xmark'],
+      [1, 'volume-low'],
+      [60, 'volume-low'],
+      [61, 'volume-high'],
+      [100, 'volume-high'],
+    ])('should match the icon to the volume: %i -> %s', (percent, icon) => {
+      volumePercent.value = percent
+      const wrapper = mountLayout()
+      expect(wrapper.get(`${volumeButton} font-aw-stub`).attributes('icon')).toBe(icon)
+      wrapper.unmount()
     })
   })
 })

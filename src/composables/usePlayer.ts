@@ -16,6 +16,16 @@ export const pianoLoadPercent = computed(() => {
   return Math.round((pianoLoadProgress.value.loaded / pianoLoadProgress.value.total) * 100)
 })
 
+// one volume for every piano: each tab mounts its own
+const playerVolume = ref(player.volume)
+export const volumePercent = computed({
+  get: () => Math.round(playerVolume.value * 100),
+  set: (percent) => {
+    player.setVolume(percent / 100)
+    playerVolume.value = player.volume
+  },
+})
+
 export function usePlayer() {
   return player
 }

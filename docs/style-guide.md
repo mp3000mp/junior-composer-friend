@@ -59,6 +59,7 @@ footer (surface)     credits + version
   - many options → `form-select`;
   - free text → `form-control`, debounced when it triggers work.
 - **Actions** (play, volume…): `btn btn-sm btn-outline-secondary`, icon only, with a `title` saying what it does.
+- **Popover of an action** (volume): opens just under its button, over the page: `$body-bg` background, `$border-color` border, 6px radius, soft shadow; closed by the button, a click outside or Escape. A slider in it is a `form-range` with an amber fill, a cream thumb and its value in muted text (see `.volume-popover` in `PianoLayout.vue`).
 - **Navigation between views**: `nav nav-underline`, each item an icon (`me-2`) and a short label; inactive items at half opacity (see `HomePage.vue`).
 - **Feedback**: inline under the field, `small text-danger` for an error, `text-warning` for a part that is ignored. Reserve its height (`min-height`) so the page doesn't jump while typing.
 - **Icons**: Font Awesome solid only, through `<font-aw icon="…" />`. Register each new icon in `src/utils/fontAwesome.ts`, or it renders nothing.
