@@ -11,8 +11,14 @@
 
 	FallbackResource /index.html
 
-	ErrorLog "{{ app_directory }}/frontend/log/apache_error.log"
-	CustomLog "{{ app_directory }}/frontend/log/apache_access.log" combined
+	Header always set Strict-Transport-Security "max-age=31536000"
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
+	Header always set Content-Security-Policy "frame-ancestors 'none'"
+
+	# Apache opens its logs as root: never put them in a directory another user can write to
+	ErrorLog "/var/log/apache2/{{ frontend_server_name }}_error.log"
+	CustomLog "/var/log/apache2/{{ frontend_server_name }}_access.log" combined
 
 	SSLCertificateFile /etc/letsencrypt/live/{{ frontend_server_name }}/fullchain.pem
 	SSLCertificateKeyFile /etc/letsencrypt/live/{{ frontend_server_name }}/privkey.pem

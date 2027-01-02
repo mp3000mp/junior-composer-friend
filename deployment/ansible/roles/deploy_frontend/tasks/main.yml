@@ -18,7 +18,6 @@
     mode: '755'
   loop:
     - 'dist'
-    - 'log'
 
 - name: Deploy frontend dist
   become_user: "{{ maintainer_user }}"

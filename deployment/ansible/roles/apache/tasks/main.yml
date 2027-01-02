@@ -5,6 +5,24 @@
   loop:
     - ssl
     - rewrite
+    - headers
+  notify: reload apache2
+
+# Server-wide directive, refused in a vhost; "zz-" so that it loads after Debian's security.conf
+- name: Hide the Apache version
+  copy:
+    dest: /etc/apache2/conf-available/zz-server-tokens.conf
+    content: |
+      ServerTokens Prod
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload apache2
+
+- name: Enable the Apache version conf
+  command:
+    cmd: a2enconf zz-server-tokens
+    creates: /etc/apache2/conf-enabled/zz-server-tokens.conf
   notify: reload apache2
 
 - name: Create vhosts frontend
